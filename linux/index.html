@@ -1,0 +1,45 @@
+<html><head>
+<link rel="icon" type="image/png" sizes="16x16" href="../kelas16.png">
+
+<style>
+*{font-family:monospace}
+html{height:100vh}
+body{background:#dec}
+#tty{border:0px solid white;width:80ch;height:22rem;line-height:1.1rem;background:black;color:#ccc;display:inline-block}
+#tty:focus-within{color:white}
+#rdl{color:white;outline:none}
+</style></head><body>
+
+/dev/shm/t <button onclick="LJ(ta.value,'t')">write</button><button onclick="JL()">read</button><br>
+<textarea id="ta" spellcheck="false">abcd</textarea><br>
+<hr>
+<label>/dev/shm/a (copy from aarch64 binary, e.g. aarch64-linux-gnu-gcc -static)</label><input type="file" onchange="LA(event)">
+<pre id="tty"><span id="out" tabindex="-1"></span><span id="rdl" contenteditable="plaintext-only" spellcheck=false tabindex="0"></span><span id="prm">█</span></pre>
+
+<p>needs core.mjs(800k) unkernel.wasm(11m) web.mjs(500k)</p>
+
+<script>
+const t_=new TextDecoder("utf-8"),su=x=>t_.decode(x)
+const _t=new TextEncoder("utf-8"),us=x=>_t.encode(x)
+let pd=e=>(e.preventDefault(),e.stopPropagation()),sw=(s,x)=>x.startsWith(s)
+tty.onclick=e=>rdl.focus()
+rdl.onkeydown=(e,k,c)=>(k=e.key,c=e.ctrlKey,"Enter"==k?(pd(e),W(rdl.textContent),rdl.textContent=""):0)
+let O=x=>{out.textContent=(out.textContent+x).split("\n").slice(-20).join("\n") },On=x=>O(x+"\n")
+window.onerror=e=>On;window.onunhandledrejection=e=>On(e.reason)
+</script>
+
+
+<script type="module">
+import { createKernel } from "./web.mjs";
+const vm = await createKernel({ memoryMiB:64, shm:true, }); 
+vm.write('alias ls="ls --color=never"\n');
+vm.onOutput(b=>O(su(b)));
+window.W=x=>vm.write(x+"\n");
+window.LA=async e=>{let f=event.target.files[0],b=new Uint8Array(await f.arrayBuffer());LJ(b,"a",1)};
+window.LJ=async(x,f,b)=>{let u=b?x:us(x),y=await vm.shm.create(f,u.length);window.y=y;await y.write(0,u);/*await y.close()*/}
+window.JL=async()=>{let o=await vm.shm.open("t"),d=await o.read();ta.value=su(d)}
+</script>
+
+</body></html>
+
+
