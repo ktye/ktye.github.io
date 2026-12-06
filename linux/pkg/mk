@@ -1,0 +1,3 @@
+# use deps.html, copy files to "get", then:
+# wget -i get
+ls > list

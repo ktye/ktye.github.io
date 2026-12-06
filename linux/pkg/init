@@ -1,0 +1,6 @@
+PS1="\w "
+echo "/pkg" | doas tee /etc/apk/repositories
+doas apk --allow-untrusted update
+doas apk --allow-untrusted add gcc
+doas apk --allow-untrusted add musl-dev
+doas rm -rf /pkg

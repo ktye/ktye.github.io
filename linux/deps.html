@@ -1,0 +1,79 @@
+<html>
+<head><title>alpine deps</title></head>
+<body>
+
+<input id="pkg" list="lst" placeholder="pkg.."/><datalist id="lst"></datalist>
+<input id="all">
+<pre id="o"></pre>
+
+<script>
+let packages, providers
+const stripVersion = (token) => token.split(/[<>=~]/)[0];
+
+function parseIndexes(rawTexts) { const packages = new Map(); const providers = new Map();
+  for (const text of rawTexts) {
+    for (const block of text.trim().split('\n\n')) {
+      const pkg = { deps: [], provides: [] };
+      for (const line of block.split('\n')) {
+        const key = line[0]; const val = line.slice(2);
+        if (key === 'P') pkg.name = val;
+        if (key === 'V') pkg.version = val;
+        if (key === 'D') pkg.deps = val.split(' ').filter(Boolean);
+        if (key === 'p') pkg.provides = val.split(' ').filter(Boolean);
+      }
+      if (!pkg.name) continue;
+      packages.set(pkg.name, pkg);
+      providers.set(pkg.name, pkg.name);
+      for (const prov of pkg.provides) { providers.set(stripVersion(prov), pkg.name); }
+    }
+  }
+  return { packages, providers }; }
+
+function getdeps(targetPkg, packages, providers, visited = new Set()) {
+  const pkg = packages.get(targetPkg); if (!pkg) return visited;
+  for (const rawDep of pkg.deps) {
+    if (rawDep.startsWith('!')) continue; 
+    const token = stripVersion(rawDep);
+    const resolvedName = providers.get(token) || token;
+    if (!visited.has(resolvedName)) { visited.add(resolvedName); getdeps(resolvedName, packages, providers, visited); } } return visited; }
+ 
+function setlist(packagesMap) {
+    const datalist = document.getElementById('lst');
+    const fragment = document.createDocumentFragment();
+    for (const name of [...packagesMap.keys()].sort()) {
+      const option = document.createElement('option');
+      option.value = name; // Do NOT set option.label
+      fragment.appendChild(option);
+    }
+    datalist.replaceChildren(fragment);}
+
+const mirror="https://dl-cdn.alpinelinux.org/alpine",branch="v3.24",arch="aarch64",repo="main"
+let urls=a=>a.map(x=>{let ver=packages.get(x).version;return `${mirror}/${branch}/${repo}/${arch}/${x}-${ver}.apk`})
+
+pkg.onchange=e=>{all.value+=" "+e.target.value;all.onchange()}
+all.onchange=e=>{let d,s=all.value.trim().split(" ");s.forEach((s,i)=>{let x=getdeps(s,packages,providers);if(i){console.log("d",d);for(const k of x)d.add(k)}else d=x;d.add(s)})
+ o.textContent=urls([...d].toSorted()).join("\n")}
+
+/*
+// --- Run ---
+const BRANCH = 'v3.24';
+const ARCH = 'aarm64';
+const REPOS = ['main', 'community'];
+const rawIndexes = await Promise.all(
+  REPOS.map(async (repo) => {
+    const url = `https://alpinelinux.org{BRANCH}/${repo}/${ARCH}/APKINDEX.tar.gz`;
+    const res = await fetch(url);
+    const buf = Buffer.from(await res.arrayBuffer());
+    return extractApkIndex(buf);
+  })
+);
+*/
+
+fetch("APKINDEX").then(r=>r.text()).then(r=>{({packages,providers}=parseIndexes([r]));setlist(packages);})
+/*
+const { packages, providers } = parseIndexes(rawIndexes);
+const target = 'curl';
+const deps = getdeps(target, packages, providers);
+console.log(`Recursive dependencies for ${target}:`, [...deps]);
+*/
+</script></body></html>

@@ -1,45 +1,72 @@
-<html><head>
-<link rel="icon" type="image/png" sizes="16x16" href="../kelas16.png">
-
+<html><head><title>linux</title><link rel="icon" type="image/png" sizes="16x16" href="../kelas16.png">
+<link rel="stylesheet" href="./xterm.css"/>
 <style>
-*{font-family:monospace}
-html{height:100vh}
-body{background:#dec}
-#tty{border:0px solid white;width:80ch;height:22rem;line-height:1.1rem;background:black;color:#ccc;display:inline-block}
-#tty:focus-within{color:white}
-#rdl{color:white;outline:none}
+*{box-sizing:border-box;margin:0;padding:0;font-family:monospace}
+html,body{position:fixed;inset:0;overflow:hidden;background:#111;color:#eee;display:flex;flex-direction:column;}
+#toolbar{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:2px 10px;background:white;border-bottom:1px solid #333;}
+#drp{flex:1;text-align:right;padding:5px 14px;border:1px dashed #555;border-radius:4px;background:#ccc;color:black;font-size:12px;user-select:none;}
+#drp.dragover {border-color: #388bfd; background: #162436; color: #fff; }
+#termdiv{ flex: 1; min-height: 0; padding: 5px; background: #000; display: flex; overflow: hidden; }
+#terminal{ flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
 </style></head><body>
-
-/dev/shm/t <button onclick="LJ(ta.value,'t')">write</button><button onclick="JL()">read</button><br>
-<textarea id="ta" spellcheck="false">abcd</textarea><br>
-<hr>
-<label>/dev/shm/a (copy from aarch64 binary, e.g. aarch64-linux-gnu-gcc -static)</label><input type="file" onchange="LA(event)">
-<pre id="tty"><span id="out" tabindex="-1"></span><span id="rdl" contenteditable="plaintext-only" spellcheck=false tabindex="0"></span><span id="prm">█</span></pre>
-
-<p>needs core.mjs(800k) unkernel.wasm(11m) web.mjs(500k)</p>
-
-<script>
-const t_=new TextDecoder("utf-8"),su=x=>t_.decode(x)
-const _t=new TextEncoder("utf-8"),us=x=>_t.encode(x)
-let pd=e=>(e.preventDefault(),e.stopPropagation()),sw=(s,x)=>x.startsWith(s)
-tty.onclick=e=>rdl.focus()
-rdl.onkeydown=(e,k,c)=>(k=e.key,c=e.ctrlKey,"Enter"==k?(pd(e),W(rdl.textContent),rdl.textContent=""):0)
-let O=x=>{out.textContent=(out.textContent+x).split("\n").slice(-20).join("\n") },On=x=>O(x+"\n")
-window.onerror=e=>On;window.onunhandledrejection=e=>On(e.reason)
-</script>
-
+<div id="toolbar">
+ <button id="mnt">mount(dir)</button>
+ <button id="flu" disabled>flush(disk)</button>
+ <span id="ram" style="font-size:12px;color:black;">0(js) 0(data)</span>
+ <div id="drp">drop.. /data</div></div>
+<div id="termdiv"><div id="terminal"></div></div>
 
 <script type="module">
-import { createKernel } from "./web.mjs";
-const vm = await createKernel({ memoryMiB:64, shm:true, }); 
-vm.write('alias ls="ls --color=never"\n');
-vm.onOutput(b=>O(su(b)));
-window.W=x=>vm.write(x+"\n");
-window.LA=async e=>{let f=event.target.files[0],b=new Uint8Array(await f.arrayBuffer());LJ(b,"a",1)};
-window.LJ=async(x,f,b)=>{let u=b?x:us(x),y=await vm.shm.create(f,u.length);window.y=y;await y.write(0,u);/*await y.close()*/}
-window.JL=async()=>{let o=await vm.shm.open("t"),d=await o.read();ta.value=su(d)}
-</script>
+import { Terminal } from "./xterm.mjs";
+import { FitAddon } from "./addon-fit.mjs";
+import { createKernel, MemoryFs } from "./web.mjs";
+const fs=new MemoryFs(),pk=new MemoryFs(),st=new Map(),term=new Terminal({scrollback:500,cursorBlink:false,fontSize:14,fontFamily:'monospace',theme:{background:"black"}}),fit=new FitAddon();term.loadAddon(fit);term.open(terminal);
+let vm=null,root=null;
+let wh=()=>{if(terminal.clientWidth===0||terminal.clientHeight===0)return;fit.fit();if(vm&&typeof vm.resize==="function"){vm.resize(term.cols,term.rows);}}
+let rs=new ResizeObserver(()=>wh());rs.observe(terminal);document.fonts?.ready.then(()=>wh());
+let rmfs=(mfs,c="")=>{for(const e of mfs.readdir(c||"/")){const p=`${c}/${e}`,s=mfs.stat(p);if(s.isDirectory()){rmfs(mfs,p);mfs.rmdir(p);}else mfs.unlink(p);}}
+let msiz=(mfs,cd="")=>{let t=0;for(const entry of mfs.readdir(cd||"/")){const p=`${cd}/${entry}`,s=mfs.stat(p);t+=s.isDirectory()?msiz(mfs,p):s.size;}return t}
+let showram=()=>{const j=Math.ceil((performance.memory?.usedJSHeapSize||0)/(1<<20)),d=Math.ceil(msiz(fs)/(1<<20));ram.textContent=`${j}(js) ${d}(data)`;}
+showram();setInterval(showram,3000);
 
-</body></html>
+let fetchpkg=async()=>{try{const r=await fetch(`pkg/list`);if(!r.ok)return;
+ const t=await r.text(),f=t.split("\n").filter(x=>x.length);await Promise.all(f.map(async(name)=>{const ff=await fetch(`pkg/${encodeURIComponent(name)}`);if(ff.ok){const b=new Uint8Array(await ff.arrayBuffer());pk.writeFile(`/${name}`,b)}}))}
+ catch(e){console.warn("pkg:",e);}};await fetchpkg();
+console.log("pk",pk);
 
+let loaddir=async(d, mfs, c= "")=>{for await(const[s,h]of d.entries()){const p=`${c}/${s}`;if(h.kind==="directory"){mfs.mkdir(p,{recursive:true});await loaddir(h,mfs,p);}
+ else if(h.kind==="file"){const f=await h.getFile();mfs.writeFile(p,new Uint8Array(await f.arrayBuffer()));const s=mfs.stat(p);st.set(p,{mtimeMs:s.mtimeMs,size:s.size});}}}
+let walk=(mfs,c="",m=new Map())=>{for(const e of mfs.readdir(c||"/")){const p=`${c}/${e}`,st=mfs.stat(p);if(st.isDirectory()){walk(mfs,p,m);}else m.set(p,{mtimeMs:st.mtimeMs,size:st.size})}return m}
+let subdir=async(root,p,create=false)=>{let c=root;for(const x of p.split("/").filter(Boolean)){c=await c.getDirectoryHandle(x,{create})}return c}
+let flush=async()=>{if(!root)return;flu.disabled=true;
+ try{const cur=walk(fs);
+  for(const[p,cur]of cur.entries()){const x=st.get(p);if(!x||cur.mtimeMs!==x.mtimeMs||cur.size!==x.size) {
+    const b=fs.readFile(p),q=p.split("/").filter(Boolean),f=q.pop(),h=await subdir(root, q.join("/"),true),y=await h.getFileHandle(f,{create:true}),w= await y.createWritable();
+    await w.write(b);await w.close();st.set(p,{mtimeMs:cur.mtimeMs,size:cur.size})}}
+  for(const o of Array.from(st.keys())){if(!cur.has(o)){const p=o.split("/").filter(Boolean),f=p.pop();
+    try{const h=await subdir(root,p.join("/"),false);await h.removeEntry(f);st.delete(o);}catch (e){console.warn(`cannot delete ${o}:`,e)}}}}
+  catch(e){console.error("flush:",e);}finally{flu.disabled=false;}}
+let upload=async(e,c="")=>{if(e.isFile){const f=await new Promise((r,j)=>e.file(r,j));const b=new Uint8Array(await f.arrayBuffer());fs.writeFile(`${c}/${e.name}`,b);}}
+drp.addEventListener("dragover",e=>{e.preventDefault();drp.classList.add("dragover");})
+drp.addEventListener("dragleave",()=>{drp.classList.remove("dragover")});
+drp.addEventListener("drop",async(e)=>{e.preventDefault();drp.classList.remove("dragover");
+ const v=Array.from(e.dataTransfer?.items||[]);for(const x of v){const e=x.webkitGetAsEntry?.();if(e){await upload(e, "")}
+  else if(x.kind==="file"){const f=x.getAsFile();if(f){fs.writeFile(`/${f.name}`,new Uint8Array(await f.arrayBuffer()))}}}term.focus()});
+mnt.addEventListener("click",async()=>{try{const h=await window.showDirectoryPicker({mode:"readwrite"});root=h;rmfs(fs);st.clear();
+  await loaddir(root, fs);flu.disabled=false;term.focus();}catch(e){if(e.name!=="AbortError"){console.error("mount:",e);}}});
+flu.addEventListener("click",flush);wh();
+vm=await createKernel({
+ distro:"./alpine.erofs",
+ memoryMiB:1024,
+ cols:term.cols,rows:term.rows,
+ mounts:{"/data":fs,"/pkg/aarch64":pk}});
+const t_=new TextDecoder();vm.onOutput(b=>{term.write(t_.decode(b,{stream:true}))});term.onData(d=>{vm.write(d)});term.focus();wh();
 
+await vm.exec("cp",["/pkg/aarch64/init","."])
+await vm.exec("cp",["/pkg/aarch64/k.c","."])
+await vm.write("echo installing packages..\n")
+let r=await vm.exec("sh",["./init"])
+console.log(r.stdout);console.log(r.stderr);
+await vm.write('PS1="\\w "\n')
+
+</script></body></html>
