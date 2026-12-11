@@ -1,2 +1,2 @@
-cc -std=c11 -O2 -I$HOME/src/quickjs ctx.c  ~/src/quickjs/libquickjs.a  $(pkg-config --cflags --libs cairo) -lm -ldl -lpthread -o cnvplot
+clang-19 -std=c23 -O2 -I$HOME/src/quickjs ctx.c  ~/src/quickjs/libquickjs.a  $(pkg-config --cflags --libs cairo) -lm -ldl -lpthread -o cnvplot
 
