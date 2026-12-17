@@ -1,0 +1,50 @@
+<html><head>
+<link rel=icon href="../kelas16.png">
+<link rel="stylesheet" href="../codemirror/codemirror.min.css">
+<link rel="stylesheet" href="edit.css">
+<style>
+ #dropzone {
+      display: grid;
+      place-items: center;
+    height:100vh;
+      padding: 2rem;
+      border: 2px dashed #888;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      box-sizing:border-box;
+    }
+
+   #dropzone.dragover {
+      border-color: #2563eb;
+      background: rgba(37, 99, 235, 0.08);
+    }
+ 
+</style>
+</head>
+<body>
+
+<script src="../codemirror/codemirror.min.js"></script>
+<script src="../codemirror/matchbrackets.js"></script>
+<script src="../codemirror/searchcursor.js"></script>
+
+<script>
+let root = '__ROOT__',ROOT
+</script>
+<script src="edit.js"></script>
+
+<body>
+<div id="loadscreen" style="position:fixed;inset:0;background:rgba(0,0,0,0.8);color:white;z-index:99"><label id="dropzone"><button onclick="pickdir()">load directory</button><span>or drop dir here</span></label></div>
+<div class="maincontainer" id="maincontainer"></div>
+
+<script>
+let pd=e=>{if(e){e.preventDefault();e.stopPropagation()}}
+let pickdir=s=>showDirectoryPicker({mode:"readwrite",startIn:s}).then(h=>opendir(h,s))
+let opendir=async(d,h)=>{loadscreen.style.display="none";document.title=d.name+"/";ROOT=d;return h?init("/"+h.name,h):init("/",d)} //drop file or directory. file opens dirpicker and loads file.
+let dropdir=item=>item.getAsFileSystemHandle().then(h=>{if("directory"==h.kind)opendir(h);else pickdir(h)})
+dropzone.addEventListener("dragover",e=>{pd(e);dropzone.classList.add("dragover")});
+dropzone.addEventListener("dragleave",()=>{dropzone.classList.remove("dragover")});
+dropzone.addEventListener("drop", async e=>{pd(e);dropzone.classList.remove("dragover");dropdir(e.dataTransfer.items[0])});
+</script>
+
+</body></html>
