@@ -1,0 +1,1 @@
+tinygo build -target=wasm -scheduler=none -no-debug -panic=trap -o goimports.wasm .

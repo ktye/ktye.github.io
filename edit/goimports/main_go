@@ -1,6 +1,8 @@
+//go:build exclude
 package main
 
 import "os"
+import "goimports/format"
 
 func main() {
 	name := os.Args[1]
@@ -8,6 +10,6 @@ func main() {
 	if e != nil {
 		panic(e)
 	}
-	out := Format(name, b)
+	out := format.Format(name, b)
 	os.Stdout.Write(out)
 }
