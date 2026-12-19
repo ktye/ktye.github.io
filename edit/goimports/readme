@@ -1,0 +1,14 @@
+simplified version of goimport for use in wasm
+
+it looks at one file only. no disk access. no modules.
+
+go/parser is included and simplified:
+	- no io/os
+	- no build constraints
+	- no resolve
+
+packages are selector expressions which are not varname.method calls or varname.key.
+vars are resolved by function.
+
+todo resolve import names by js, e.g.  "buffer" -> "bytes/buffer"
+ - js loads a list of paths to chose from
