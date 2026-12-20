@@ -11,7 +11,23 @@
 P='999999*****{844**1-N0J[x1=?x{0N[x1=?x{x1&Qq(3x*1+X)q!(x1/X)x}Xn1+N]n}n=(xJ)x1-X]j}'
 echo "$P"
 
-go run format.go "$P" > 1.c
-cc -o1 1.c && ./1     ; echo $?
-cc -oi i.c -O2 && ./i "$P"; echo $?
+# c.c   native version in c for the collatz program
+# i.c   switch based interpreter
+# b.c   switch interpreter with jump offsets
+
+if [ "$1" = c ]; then
+ cc -oc c.c -O2 && time ./c; echo $?
+fi
+if [ "$1" = i ]; then
+ cc -oi i.c -O2 && time ./i "$P"; echo $?
+fi
+if [ "$1" = b ]; then
+ cc -ob b.c -O2 && time ./b "$P"; echo $?
+fi
+
+
+#go run format.go "$P" > 1.c
+#cc -o1 1.c && ./1     ; echo $?
+#cc -oi i.c -O2 && ./i "$P"; echo $?
+#./i "$P"; echo $?
 
