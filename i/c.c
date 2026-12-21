@@ -1,6 +1,6 @@
-typedef long long int I;
+typedef unsigned int U;
 #define R return 
-I   collatz(I x){R x&1?1+3*x:x>>1;}
-int repeats(I x){int n=0;for(;x!=1;){n++;x=collatz(x);}R n;}
-int countdown(int x){int n=127,j=0;for(;x>1;x--)if(repeats((I)x)==n)j=x;R j;}
-int main(){int n=9*9*9*9*9*9;/*531441*/R countdown(n);}/*231*/
+U coll(U a){R a&1?1+3*a:a>>1;}
+U loop(U a){U b=0;for(;a!=1;){b++;a=coll(a);}R b;}
+U down(U a){U b=127,c=0;for(;a>1;a--)if(loop(a)==b)c=a;R c;}
+U main(U a){a=9*9*9*9*9*9;/*531441*/R down(a);}/*231*/

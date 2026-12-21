@@ -1,14 +1,4 @@
-#source language
-# 1char per token, no whitespace, x(get var) X(set var), literals(0-9 single digit)
-# arithmetic: +-*  compare: <=>  bitwise: & /(rshift)  monadic: !not
-# lambda:a{...} arg is x others are local
-# loop:   [.?.] ?(break if nonzero)
-# if:    c(...) 
-
-#P='{844**1-N0J[x1=?{0N[x1=?{x1&Qq(3x*1+X)q!(x1/X)x}x.Xn1+N]n}x.n=(xJ)x1-X]j}999999*****.'
-#  0         1         2         3         4         5         6         7         8
-#  0123456789012345678901234567890123456789012345678901234567890123456789012345678901
-P='999999*****{844**1-N0J[x1=?x{0N[x1=?x{x1&Qq(3x*1+X)q!(x1/X)x}Xn1+N]n}n=(xJ)x1-X]j}'
+P='999999*****{844**1-B0C[a1=?a{0B[a1=?a{a1&Bb(3a*1+A)b!(a1/A)a}Ab1+B]b}b=(aC)a1-A]c}'
 echo "$P"
 
 # c.c   native version in c for the collatz program
