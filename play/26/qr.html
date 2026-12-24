@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<style>td{padding:5px}</style>
+  <body>
+  <table>
+   <tr><td><div id="qrcode1"></div></td> <td><div id="qrcode2"></div></td></tr>
+   <tr><td><div id="qrcode3"></div></td> <td><div id="qrcode4"></div></td></tr>
+   <tr><td><div id="qrcode5"></div></td> <td><div id="qrcode6"></div></td></tr>
+  </table>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+    for(let i=1;i<7;i++){
+      new QRCode(document.getElementById("qrcode"+i), {
+        text: "https://ktye.github.io/play/26/index.html",
+        width: 200,
+        height: 200
+      });
+    }
+    </script>
+  </body>
+</html>
+

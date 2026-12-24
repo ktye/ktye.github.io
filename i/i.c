@@ -1,11 +1,9 @@
 //switch-based interpreter
-#include<stdio.h>
 typedef unsigned int U;
-U N=0;
 U s[99],sp=0;U pop(void){return s[--sp];}void push(U x){s[sp++]=x;}
 U clos(char*x,U i,char*s){U y=1,c;while(c=x[++i],y)c==s[0]?++y:c==s[1]?--y:0;return i-1;}
 U eval(char*x,U y){U v[3],i=-1,c,l;U a=0,b;v[0]=y;
- for(;;){c=x[++i]; N++; switch(c){
+ for(;;){c=x[++i]; switch(c){
   case'a'...'c':push(a);a=v[c-'a'];break;
   case'A'...'C':v[c-'A']=a;a=pop();break;
   case'0'...'9':push(a);a=c-'0';break;

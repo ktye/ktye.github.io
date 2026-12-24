@@ -16,12 +16,12 @@ U eval(char*x,U y){U v[3],i=-1,c,l;U a=0,b;v[0]=y;
   case'=':a=pop()==a;break;
   case'>':a=pop()>a;break;
   case'!':a=!a;break;
-  case'(':i+=a?1:x[1+i];a=pop();break;                 //if
+  case'(':i+=a?1:x[1+i];a=pop();break;
   case')':break;
-  case'{':b=i;i+=x[1+i];a=eval(x+b+2,a);break;         //lambda
-  case'[':l=i;break;                                   //loop
+  case'{':b=i;i+=x[1+i];a=eval(x+b+2,a);break;
+  case'[':l=i;break;
   case']':i=l;break;
-  case'?':i+=a?x[1+i]:1;a=pop();break;                 //breakif
+  case'?':i+=a?x[1+i]:1;a=pop();break;
   default: pop();return a; }}}
 char next(char*x,char*y){int l=1,i=0;for(;;){char c=x[++i];if(c==y[0])l++;if(c==y[1])l--;if(l==0)return i+1;}}
 void jo(char*x,char*r,int pass){int n=0,i=-1,j=0,l;for(;;){char c=x[++i];r[j++]=c;if(!c)break;

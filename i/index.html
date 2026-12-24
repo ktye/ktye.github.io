@@ -1,6 +1,7 @@
 <html><head><link rel="icon" type="image/png" sizes="16x16" href="../kelas16.png">
 <title>interpreter</title>
 <style>*{font-family:monospace}
+pre{background:#ffe}
 </style></head><body>
 
 <h2>interpret program P</h2>
@@ -21,30 +22,23 @@ U main(U a){a=9*9*9*9*9*9;/*531441*/R down(a);}/*231*/
 <h2>language</h2>
 <pre>
 &bullet; 1 char tokens, no whitespace
-&bullet; 9 literal unsigned integer 32bit
-&bullet; a(function argument) bc(locals), uppercase assigns
+&bullet; '9' literal unsigned integer 32bit
+&bullet; 3locals: abc, a(function argument), uppercase assigns, e.g 1A
 &bullet; operators: +-*  &(bitwise and)  /(rshift)  <=>(compare)  !(not)
 &bullet; loop [.?.] no nesting  ?(break-if-nonzero)
 &bullet; c(..) code within braces is executed if condition c is true
 &bullet; a{..} execute {lambda} with argument a. lambda has its own scope
 </pre>
 
-
-</body></html>
-
-//(1)switch-based interpreter
-#include<stdio.h>
-#include<stdint.h>
+<h2>switch based interpreter i.c</h2>
+<pre>
 typedef unsigned int U;
-#define eval(x)   intr(x,0,0)
-#define call(x,y) intr(x,1,y)
 U s[99],sp=0;U pop(void){return s[--sp];}void push(U x){s[sp++]=x;}
-int clos(char*x,int i,char*s){int y=1,c;while(c=x[++i],y)c==s[0]?++y:c==s[1]?--y:0;return i-1;}
-U intr(char*x,int f,U y){U v[26],i=-1,c,l;U a,b;if(f)v[23]=y; 
-if(f)printf("%u\n",y);
+U clos(char*x,U i,char*s){U y=1,c;while(c=x[++i],y)c==s[0]?++y:c==s[1]?--y:0;return i-1;}
+U eval(char*x,U y){U v[3],i=-1,c,l;U a=0,b;v[0]=y;
  for(;;){c=x[++i]; switch(c){
-  case'a'...'z':push(a);a=v[c-'a'];break;
-  case'A'...'Z':v[c-'A']=a;a=pop();break;
+  case'a'...'c':push(a);a=v[c-'a'];break;
+  case'A'...'C':v[c-'A']=a;a=pop();break;
   case'0'...'9':push(a);a=c-'0';break;
   case'+':a=pop()+a;break;
   case'-':a=pop()-a;break;
@@ -57,10 +51,99 @@ if(f)printf("%u\n",y);
   case'!':a=!a;break;
   case'(':b=clos(x,i,"()");if(!a)i=b;a=pop();break;    //if
   case')':break;
-  case'{':b=i;i=clos(x,b,"{}");a=call(x+b+1,a);break;  //lambda
+  case'{':b=i;i=clos(x,b,"{}");a=eval(x+b+1,a);break;  //lambda
   case'[':l=i;break;                                   //loop
   case']':i=l;break;
   case'?':if(a)i=clos(x,i,"[]");a=pop();break;         //breakif
-  default: pop();if(a<0)printf("neg\n");return a;
- }}}
-int main(int n,char**a){return eval(a[1]);}
+  default: pop();return a;}}}
+U main(U n,char**a){return eval(a[1],0);}
+</pre>
+
+The switch based interpreter uses a stack and an accumulator. Jumps are computed at runtime which slows things down.
+The next variant adds a pass which precomputes jump targets and embeds them in the instructions.
+
+<h2>precompute jump targets b.c</h2>
+<pre>
+typedef unsigned int U;
+U s[99],sp=0;U pop(void){return s[--sp];}void push(U x){s[sp++]=x;}
+U eval(char*x,U y){U v[3],i=-1,c,l;U a=0,b;v[0]=y; 
+ for(;;){c=x[++i]; switch(c){
+  case'a'...'c':push(a);a=v[c-'a'];break;
+  case'A'...'C':v[c-'A']=a;a=pop();break;
+  case'0'...'9':push(a);a=c-'0';break;
+  case'+':a=pop()+a;break;
+  case'-':a=pop()-a;break;
+  case'*':a=pop()*a;break;
+  case'/':a=pop()>>a;break;
+  case'&':a=pop()&a;break;
+  case'<':a=pop()<a;break;
+  case'=':a=pop()==a;break;
+  case'>':a=pop()>a;break;
+  case'!':a=!a;break;
+  case'(':i+=a?1:x[1+i];a=pop();break;
+  case')':break;
+  case'{':b=i;i+=x[1+i];a=eval(x+b+2,a);break;
+  case'[':l=i;break;
+  case']':i=l;break;
+  case'?':i+=a?x[1+i]:1;a=pop();break;
+  default: pop();return a; }}}
+char next(char*x,char*y){int l=1,i=0;for(;;){char c=x[++i];if(c==y[0])l++;if(c==y[1])l--;if(l==0)return i+1;}}
+void jo(char*x,char*r,int pass){int n=0,i=-1,j=0,l;for(;;){char c=x[++i];r[j++]=c;if(!c)break;
+  if(c=='{')r[j++]=pass?next(x+(++i),"{}"):1;        //jo: insert jump offsets after {(?
+  if(c=='(')r[j++]=pass?next(x+(++i),"()"):1;        //on first pass make space(insert 1), second pass write jump offset
+  if(c=='?')r[j++]=pass?next(x+(++i),"[]"):1;
+  if(c=='[')l=i;}if(!pass)jo(r,r,1);}
+U main(int n,char**a){char r[128];jo(a[1],r,0);return eval(r,0);}
+</pre>
+
+<h2>register based interpreter r.c</h2>
+<pre>
+//compile
+typedef unsigned int U;
+#define op(a,b,c,d) (a)|((b)<<8)|((c)<<16)|((d)<<24)
+#define op2(a,b)    op(a,b,0,0)
+#define push(a)     stack[sp++]=a
+#define pop         ((stack[sp-1]>2?--r:0),stack[--sp])        //decrement register count if it's a temporary
+#define dst         x[1+i]>='A'&&x[1+i]<='C'?x[1+i]-'A':++r    //use local or new temporary register
+#define MO(s,o)     case(s):      a=pop;d=dst;u[j++]=op(o,d,a,0);push(d);break;
+#define DY(s,o)     case(s):b=pop;a=pop;d=dst;u[j++]=op(o,d,a,b);push(d);break;
+char next(char*x,char*y){int l=1,i=0;for(;;){char c=x[++i];if(c==y[0])l++;if(c==y[1])l--;if(l==0)return i;}}
+U compile(char*x,U*u){U i=-1,j=0,r=2,a,b,c,d,sp=0,jf=0,jb=0,ji=0,ii=0;char stack[16];
+ for(;;){char c=x[++i]; switch(c){
+  case'a'...'c':push(c-'a');break;                            //generates no instruction
+  case'A'...'C':a=pop;if(x[i-1]>='a'&&x[i-1]<='c')u[j++]=op(1,c-'A',a,0);break; //register move
+  case'0'...'9':push(d=dst);u[j++]=op(2,d,c-'0',1);break;     //load literal into register r
+  DY('+',3)DY('-',4)DY('*',5)DY('/',6)DY('&',7)DY('<',8)DY('=',9)DY('>',10)MO('!',11);
+  case'(':jf=j;u[j++]=op2(12,pop);break;           //jump forward if false(offset is written later)
+  case')':u[jf]|=(j-jf-1)<<16;break;               //update offset
+  case'?':ji=j;u[j++]=op2(13,pop);break;           //jump forward if true
+  case'[':jb=j;break;
+  case']':if(ji>jb)u[ji]|=(j-ji)<<16;u[j++]=op2(14,1+j-jb);break;
+  case'{':a=pop;ii=1+next(x+i,"{}");d=(x[i+ii]>='A'&&x[i+ii]<='C')?x[i+ii]-'A':++r;push(d);
+          u[j++]=op(15,d,a,0);b=compile(x+i+1,u+j);u[j-1]|=b<<24;i+=ii-1;j+=b;break;
+  default:u[j++]=op2(16,pop);return j;}}}
+
+//evaluate
+#define mo(o,s) case(o):r[d]=     s r[a];break;
+#define dy(o,s) case(o):r[d]=r[a] s r[b];break;
+U eval(U*x,U y){U i=-1,u,o,a,b,c,d,r[9]={};r[0]=y;
+ for(;;){u=x[++i];o=u&255;d=(u>>8)&255;a=(u>>16)&255;b=(u>>24)&255;if(!o)return r[3];switch(o){
+  case 1:r[d]=r[a];break;
+  case 2:r[d]=a;break; 
+dy(3,+)dy(4,-)dy(5,*)dy(6,>>)dy(7,&)dy(8,<)dy(9,==)dy(10,>)mo(11,!)
+  case 12:if(!r[d])i+=a;break;
+  case 13:if( r[d])i+=a;break;
+  case 14:         i-=d;break;
+  case 15:r[d]=eval(x+i+1,r[a]);i+=b;break;
+  case 16:return r[d];}}}
+U main(U n,char**a){U u[128];compile(a[1],u);return eval(u,0);}
+</pre>
+
+The register based interpreter compiles the input to an instruction list.
+An instruction is encoded in 4bytes (opcode, destination, 1st operand, 2nd operand).
+The operands are register indexes 0..8 the first 3 registers are the locals abc.
+The compiler uses a stack to compute the operators.
+The code <code>ab+C</code> compiles to 1 instruction, source and destination are identified.
+The evaluator function is much simpler than before.
+</body></html>
+
