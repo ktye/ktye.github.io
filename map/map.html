@@ -1,0 +1,35 @@
+<html><head><title>map</title><link rel=icon href="../kelas16.png">
+
+<link rel="stylesheet" href="../kweb/ll/leaflet.css">
+<script src="../kweb/ll/leaflet.js"></script>
+<script src="fit/fit.js"></script>
+
+<style>
+body{ padding: 0; margin: 0; overflow:hidden; font-family:monospace }
+html, body { height: 100%; width: 100vw; } 
+#map { width:100%; height:100%; cursor:crosshair }
+#crd { position:absolute;z-index:999;right:0;top:0;color:red;background:#ffffff88}
+</style>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+</head>
+<body>
+<div id="map"></div>
+<div id="crd"></div>
+
+<script>
+const map=L.map("map").setView([50,9],9);
+L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {}).addTo(map);
+
+map.on("mousemove",e=>crd.textContent=`${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`)
+
+let addpath=coords=>{let l=L.polyline(coords,{color:"#0000e6"});l.addTo(map)}
+let cll=(la,lo)=>{let c=Array(la.length);for(let i=0;i<la.length;i++)c[i]=[la[i],lo[i]];return c}
+
+//for(var i=0;i<ids.length;i++)fetch("ll?id="+ids[i]).then(r=>r.json()).then(d=>{addpath(map,d.P,d.N);addpath(rmap,d.P,d.N)})
+let pd=e=>{e.preventDefault();e.stopPropagation()}
+window.ondragover=e=>pd(e)
+window.ondrop=e=>{pd(e);let l=e.dataTransfer.files;for(let i=0;i<l.length;i++){let f=l.item(i);f.arrayBuffer().then(u=>{
+	let r=parse(u);console.log(r);addpath(cll(r.lat,r.lon)) })}}
+</script></body></html>
+
