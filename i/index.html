@@ -4,13 +4,13 @@
 pre{background:#ffe}
 </style></head><body>
 
-<h2>interpret program P</h2>
-<pre title="P">
+<h2>interpret program <a href="P">P<a></h2>
+<pre>
 999999*****{844**1-B0C[a1=?a{0B[a1=?a{a1&Bb(3a*1+A)b!(a1/A)a}Ab1+B]b}b=(aC)a1-A]c}
 </pre>
 
-<h2>it's the equivalent of c.c:</h2>
-<pre title="c.c">
+<h2>it's the equivalent of <a href="c.c">c.c</a>:</h2>
+<pre>
 typedef unsigned int U;
 #define R return 
 U coll(U a){R a&1?1+3*a:a>>1;}
@@ -30,7 +30,7 @@ U main(U a){a=9*9*9*9*9*9;/*531441*/R down(a);}/*231*/
 &bullet; a{..} execute {lambda} with argument a. lambda has its own scope
 </pre>
 
-<h2>switch based interpreter i.c</h2>
+<h2>switch based interpreter <a href="i.c">i.c</a></h2>
 <pre>
 typedef unsigned int U;
 U s[99],sp=0;U pop(void){return s[--sp];}void push(U x){s[sp++]=x;}
@@ -62,7 +62,7 @@ U main(U n,char**a){return eval(a[1],0);}
 The switch based interpreter uses a stack and an accumulator. Jumps are computed at runtime which slows things down.
 The next variant adds a pass which precomputes jump targets and embeds them in the instructions.
 
-<h2>precompute jump targets b.c</h2>
+<h2>precompute jump targets <a href="b.c">b.c</a></h2>
 <pre>
 typedef unsigned int U;
 U s[99],sp=0;U pop(void){return s[--sp];}void push(U x){s[sp++]=x;}
@@ -96,7 +96,7 @@ void jo(char*x,char*r,int pass){int n=0,i=-1,j=0,l;for(;;){char c=x[++i];r[j++]=
 U main(int n,char**a){char r[128];jo(a[1],r,0);return eval(r,0);}
 </pre>
 
-<h2>register based interpreter r.c</h2>
+<h2>register based interpreter <a href="r.c">r.c</a></h2>
 <pre>
 //compile
 typedef unsigned int U;

@@ -1,0 +1,16 @@
+if [ ! -f ${1}.c ]; then
+ echo "no ${1}.c"
+ exit 1
+fi
+gcc -O2 -o$1 ${1}.c || exit 1
+
+while read p e; do
+ echo $p
+ ./$1 $p
+ E=$?
+ if [ $E != $e ]; then 
+ 	echo fail $E should be $e
+ 	exit 1;
+ fi
+done < tests
+echo ok
