@@ -1,5 +1,3 @@
-//switch-based interpreter with precomputed jump offsets
-#include<stdio.h>
 typedef unsigned int U;
 U s[99],sp=0;U pop(void){return s[--sp];}void push(U x){s[sp++]=x;}
 U eval(char*x,U y){U v[3],i=-1,c,l;U a=0,b;v[0]=y; 
@@ -12,9 +10,7 @@ U eval(char*x,U y){U v[3],i=-1,c,l;U a=0,b;v[0]=y;
   case'*':a=pop()*a;break;
   case'/':a=pop()>>a;break;
   case'&':a=pop()&a;break;
-  case'<':a=pop()<a;break;
   case'=':a=pop()==a;break;
-  case'>':a=pop()>a;break;
   case'!':a=!a;break;
   case'(':i+=a?1:x[1+i];a=pop();break;
   case')':break;

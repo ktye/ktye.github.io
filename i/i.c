@@ -12,9 +12,7 @@ U eval(char*x,U y){U v[3],i=-1,c,l;U a=0,b;v[0]=y;
   case'*':a=pop()*a;break;
   case'/':a=pop()>>a;break;
   case'&':a=pop()&a;break;
-  case'<':a=pop()<a;break;
   case'=':a=pop()==a;break;
-  case'>':a=pop()>a;break;
   case'!':a=!a;break;
   case'(':b=clos(x,i,"()");if(!a)i=b;a=pop();break;    //if
   case')':break;

@@ -5,145 +5,117 @@ pre{background:#ffe}
 </style></head><body>
 
 <h2>interpret program <a href="P">P<a></h2>
-<pre>
-999999*****{844**1-B0C[a1=?a{0B[a1=?a{a1&Bb(3a*1+A)b!(a1/A)a}Ab1+B]b}b=(aC)a1-A]c}
-</pre>
+<pre id="P"></pre>
 
 <h2>it's the equivalent of <a href="c.c">c.c</a>:</h2>
-<pre>
-typedef unsigned int U;
-#define R return 
-U coll(U a){R a&1?1+3*a:a>>1;}
-U loop(U a){U b=0;for(;a!=1;){b++;a=coll(a);}R b;}
-U down(U a){U b=127,c=0;for(;a>1;a--)if(loop(a)==b)c=a;R c;}
-U main(U a){a=9*9*9*9*9*9;/*531441*/R down(a);}/*231*/
-</pre>
+<pre id="c.c"></pre>
 
 <h2>language</h2>
 <pre>
 &bullet; 1 char tokens, no whitespace
-&bullet; '9' literal unsigned integer 32bit
-&bullet; 3locals: abc, a(function argument), uppercase assigns, e.g 1A
-&bullet; operators: +-*  &(bitwise and)  /(rshift)  <=>(compare)  !(not)
+&bullet; digis are literal unsigned integer 32bit (0..9)
+&bullet; 3locals: abc, a(function argument), uppercase assigns and pops, e.g 1A
+&bullet; operators: +-*  &(bitwise and)  /(rshift const)  =(isequal)  !(not)
 &bullet; loop [.?.] no nesting  ?(break-if-nonzero)
 &bullet; c(..) code within braces is executed if condition c is true
 &bullet; a{..} execute {lambda} with argument a. lambda has its own scope
 </pre>
 
-<h2>switch based interpreter <a href="i.c">i.c</a></h2>
+<h2>benchmark results</h2>
 <pre>
-typedef unsigned int U;
-U s[99],sp=0;U pop(void){return s[--sp];}void push(U x){s[sp++]=x;}
-U clos(char*x,U i,char*s){U y=1,c;while(c=x[++i],y)c==s[0]?++y:c==s[1]?--y:0;return i-1;}
-U eval(char*x,U y){U v[3],i=-1,c,l;U a=0,b;v[0]=y;
- for(;;){c=x[++i]; switch(c){
-  case'a'...'c':push(a);a=v[c-'a'];break;
-  case'A'...'C':v[c-'A']=a;a=pop();break;
-  case'0'...'9':push(a);a=c-'0';break;
-  case'+':a=pop()+a;break;
-  case'-':a=pop()-a;break;
-  case'*':a=pop()*a;break;
-  case'/':a=pop()>>a;break;
-  case'&':a=pop()&a;break;
-  case'<':a=pop()<a;break;
-  case'=':a=pop()==a;break;
-  case'>':a=pop()>a;break;
-  case'!':a=!a;break;
-  case'(':b=clos(x,i,"()");if(!a)i=b;a=pop();break;    //if
-  case')':break;
-  case'{':b=i;i=clos(x,b,"{}");a=eval(x+b+1,a);break;  //lambda
-  case'[':l=i;break;                                   //loop
-  case']':i=l;break;
-  case'?':if(a)i=clos(x,i,"[]");a=pop();break;         //breakif
-  default: pop();return a;}}}
-U main(U n,char**a){return eval(a[1],0);}
+c.c  0.126s   user time median of 3
+i.c  5.385s   all programs compiled
+b.c  3.974s   with gcc -O2
+r.c  2.303s
+m.c  3.560s
+j.c  0.230s
 </pre>
+
+jit includes compilation and takes 1.8x as long as the native program.</br>
+r.c is the fastest interpreter (18x native time).
+
+<h2>switch based interpreter <a href="i.c">i.c</a></h2>
+<pre id="i.c"></pre>
 
 The switch based interpreter uses a stack and an accumulator. Jumps are computed at runtime which slows things down.
 The next variant adds a pass which precomputes jump targets and embeds them in the instructions.
 
 <h2>precompute jump targets <a href="b.c">b.c</a></h2>
-<pre>
-typedef unsigned int U;
-U s[99],sp=0;U pop(void){return s[--sp];}void push(U x){s[sp++]=x;}
-U eval(char*x,U y){U v[3],i=-1,c,l;U a=0,b;v[0]=y; 
- for(;;){c=x[++i]; switch(c){
-  case'a'...'c':push(a);a=v[c-'a'];break;
-  case'A'...'C':v[c-'A']=a;a=pop();break;
-  case'0'...'9':push(a);a=c-'0';break;
-  case'+':a=pop()+a;break;
-  case'-':a=pop()-a;break;
-  case'*':a=pop()*a;break;
-  case'/':a=pop()>>a;break;
-  case'&':a=pop()&a;break;
-  case'<':a=pop()<a;break;
-  case'=':a=pop()==a;break;
-  case'>':a=pop()>a;break;
-  case'!':a=!a;break;
-  case'(':i+=a?1:x[1+i];a=pop();break;
-  case')':break;
-  case'{':b=i;i+=x[1+i];a=eval(x+b+2,a);break;
-  case'[':l=i;break;
-  case']':i=l;break;
-  case'?':i+=a?x[1+i]:1;a=pop();break;
-  default: pop();return a; }}}
-char next(char*x,char*y){int l=1,i=0;for(;;){char c=x[++i];if(c==y[0])l++;if(c==y[1])l--;if(l==0)return i+1;}}
-void jo(char*x,char*r,int pass){int n=0,i=-1,j=0,l;for(;;){char c=x[++i];r[j++]=c;if(!c)break;
-  if(c=='{')r[j++]=pass?next(x+(++i),"{}"):1;        //jo: insert jump offsets after {(?
-  if(c=='(')r[j++]=pass?next(x+(++i),"()"):1;        //on first pass make space(insert 1), second pass write jump offset
-  if(c=='?')r[j++]=pass?next(x+(++i),"[]"):1;
-  if(c=='[')l=i;}if(!pass)jo(r,r,1);}
-U main(int n,char**a){char r[128];jo(a[1],r,0);return eval(r,0);}
-</pre>
+<pre id="b.c"></pre>
 
 <h2>register based interpreter <a href="r.c">r.c</a></h2>
-<pre>
-//compile
-typedef unsigned int U;
-#define op(a,b,c,d) (a)|((b)<<8)|((c)<<16)|((d)<<24)
-#define op2(a,b)    op(a,b,0,0)
-#define push(a)     stack[sp++]=a
-#define pop         ((stack[sp-1]>2?--r:0),stack[--sp])        //decrement register count if it's a temporary
-#define dst         x[1+i]>='A'&&x[1+i]<='C'?x[1+i]-'A':++r    //use local or new temporary register
-#define MO(s,o)     case(s):      a=pop;d=dst;u[j++]=op(o,d,a,0);push(d);break;
-#define DY(s,o)     case(s):b=pop;a=pop;d=dst;u[j++]=op(o,d,a,b);push(d);break;
-char next(char*x,char*y){int l=1,i=0;for(;;){char c=x[++i];if(c==y[0])l++;if(c==y[1])l--;if(l==0)return i;}}
-U compile(char*x,U*u){U i=-1,j=0,r=2,a,b,c,d,sp=0,jf=0,jb=0,ji=0,ii=0;char stack[16];
- for(;;){char c=x[++i]; switch(c){
-  case'a'...'c':push(c-'a');break;                            //generates no instruction
-  case'A'...'C':a=pop;if(x[i-1]>='a'&&x[i-1]<='c')u[j++]=op(1,c-'A',a,0);break; //register move
-  case'0'...'9':push(d=dst);u[j++]=op(2,d,c-'0',1);break;     //load literal into register r
-  DY('+',3)DY('-',4)DY('*',5)DY('/',6)DY('&',7)DY('<',8)DY('=',9)DY('>',10)MO('!',11);
-  case'(':jf=j;u[j++]=op2(12,pop);break;           //jump forward if false(offset is written later)
-  case')':u[jf]|=(j-jf-1)<<16;break;               //update offset
-  case'?':ji=j;u[j++]=op2(13,pop);break;           //jump forward if true
-  case'[':jb=j;break;
-  case']':if(ji>jb)u[ji]|=(j-ji)<<16;u[j++]=op2(14,1+j-jb);break;
-  case'{':a=pop;ii=1+next(x+i,"{}");d=(x[i+ii]>='A'&&x[i+ii]<='C')?x[i+ii]-'A':++r;push(d);
-          u[j++]=op(15,d,a,0);b=compile(x+i+1,u+j);u[j-1]|=b<<24;i+=ii-1;j+=b;break;
-  default:u[j++]=op2(16,pop);return j;}}}
-
-//evaluate
-#define mo(o,s) case(o):r[d]=     s r[a];break;
-#define dy(o,s) case(o):r[d]=r[a] s r[b];break;
-U eval(U*x,U y){U i=-1,u,o,a,b,c,d,r[9]={};r[0]=y;
- for(;;){u=x[++i];o=u&255;d=(u>>8)&255;a=(u>>16)&255;b=(u>>24)&255;if(!o)return r[3];switch(o){
-  case 1:r[d]=r[a];break;
-  case 2:r[d]=a;break; 
-dy(3,+)dy(4,-)dy(5,*)dy(6,>>)dy(7,&)dy(8,<)dy(9,==)dy(10,>)mo(11,!)
-  case 12:if(!r[d])i+=a;break;
-  case 13:if( r[d])i+=a;break;
-  case 14:         i-=d;break;
-  case 15:r[d]=eval(x+i+1,r[a]);i+=b;break;
-  case 16:return r[d];}}}
-U main(U n,char**a){U u[128];compile(a[1],u);return eval(u,0);}
-</pre>
+<pre id="r.c"></pre>
 
 The register based interpreter compiles the input to an instruction list.
 An instruction is encoded in 4bytes (opcode, destination, 1st operand, 2nd operand).
 The operands are register indexes 0..8 the first 3 registers are the locals abc.
-The compiler uses a stack to compute the operators.
+The compiler uses a stack to compute the registers.
 The code <code>ab+C</code> compiles to 1 instruction, source and destination are identified.
 The evaluator function is much simpler than before.
+
+<h2>two operand instruction set <a href="m.c">m.c</a></h2>
+To prepare for the jit compiler, we change the instruction set to use two operand instructions, using more moves.
+Sub is replaced by neg and add. Calls are removed, since lambdas can only appear once in the code, but locals are recoved with push/pop.
+<pre id="m.c"></pre>
+
+<h2>interpreter with jit compiler <a href="j.c">j.c</a></h2>
+The jit compiler uses the same compile function as m.c, and assembles the resulting instructions to x86-64 binary, which is later executed.
+The first 9 registers are used, omitting the stack pointer(r4). Each function knows it's register depth and stores the overwritten registers on the stack.
+In the assemble loop the number of output bytes are stored in the array J, which is used for jump offsets. Backward jumps can be calculated directly,
+forward jumps are calculated and corrected at the end.
+
+<pre>
+//assemble (use registers 0..9 omit r4)
+#define as(x) A[j++]=x;
+#define ax(x) as(0x##x)
+#define ai(x) as(x&amp;255)as((x>>8)&amp;255)as((x>>16)&amp;255)as((x>>24)&amp;255)
+#define ra    if(a>3)++a
+#define rb    if(b>3)++b
+#define rd    if(d>3)++d
+#define d7    (d&amp;7)
+#define rx(a,b) r=0x40|((a>>3)&lt;&lt;2)|(b>>3);if(r!=0x40)as(r)
+#define mr(a,b) as(0xc0|((a&amp;7)&lt;&lt;3)|(b&amp;7))
+U assemble(U*x,char*A){U i=-1,j=0,o,a,b,c,d,u,r,k=0,J[512],K[512];ax(89)ax(f8)
+char di[64];
+ for(;;){u=x[++i];o=u&amp;255;d=(u>>8)&amp;255;a=(u>>16)&amp;255;b=(u>>24)&amp;255;
+ if(!o){                            //set forward jump offsets and return
+  for(i=0;i&lt;k;i++){a=K[i]>>16;b=K[i]&amp;0xffff;d=J[a]-4;a=J[a+b]-J[a];
+   A[d++]=a&amp;255;A[d++]=(a>>8)&amp;255;A[d++]=(a>>16)&amp;255;A[d]=(a>>24)&amp;255;}
+  ax(c3);return j;}
+ switch(o){
+ case  1:rd;ra;rx(a,d)ax(89)mr(a,d)break;               //mov r r
+ case  2:rd;if(d>7)ax(41)as(0xb8+d7)ai(a)break;         //mov r imm
+ case  3:rd;rb;rx(b,d)as(1)mr(b,d)break;                //add r r 
+ case  4:rd;if(d>7)ax(41)ax(f7)as(0xd8|d)break;         //neg r
+ case  5:rd;rb;rx(d,b)ax(0f)ax(af)mr(d,b)break;         //imul r r
+ case  6:rd;ra;if(d>7)ax(41)ax(c1)as(0xe8|d7)as(a)break;//shr r imm
+ case  7:rd;rb;rx(b,d)ax(21)mr(b,d)break;               //and r r 
+ case  8:rd;ra;rb;rx(b,a)ax(39)mr(b,a)                  //cmp r r
+        rx(0,d)ax(0f)ax(94)mr(0,d)                      //sete d8
+        rx(d,b)ax(0f)ax(b6)mr(d,d)break;                //movzx edx dl
+ case  9:case 10:rd;if(d>7)ax(45)ax(85)mr(d,d)          //test r r
+        ax(0f)as(123+o)ai(0)K[k++]=(i&lt;&lt;16)|a;break;     //jz(9) jnz(10)
+ case 11:ax(e9)a=J[i-d-1]-J[i-1]+5;ai(a);break;         //jmp back (target-jump+5)
+ case 12:for(c=0;c&lt;b;c++){d=c;rd;if(d>7)ax(41)as(0x50+d7);}break;  //push
+ case 13:for(c=d;c!=0;c--){
+	 b=c-1;rb;if(c==1+a){ax(48)ax(83)ax(c4)ax(08)}   //add rsp 8
+         else{if(b>7)ax(41)as(0x58+(b&amp;7))}}break;}       //pop
+ J[i]=j;}}
+
+//execute
+#include&lt;stdio.h>
+#include&lt;string.h>
+#include&lt;sys/mman.h>
+U exec(char*b,U n){void*m=mmap(NULL,8192,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0);
+ memcpy(m,b,n);mprotect(m,8192,PROT_READ|PROT_EXEC);return((U(*)(void))m)();}
+</pre>
+
+<h2><a href="tests">tests</a></h2>
+test programs with expected exit codes:
+<pre id="tests"></pre>
+
+<script>
+Array.from(document.body.querySelectorAll("pre")).forEach(x=>{if(x.id)fetch(x.id).then(r=>r.text()).then(r=>x.textContent=r)});
+</script>
 </body></html>
 
