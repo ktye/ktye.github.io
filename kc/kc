@@ -1,5 +1,5 @@
 #!/usr/bin/env -S deno run --allow-read
-let kc=(P,A,S)=>{ //program(string), target:c,w, step:pars,comp,lift..
+"use strict";let kc=(P,A,S)=>{if(!P)return; //program(string), target:c,w, step:pars,comp,lift..
  let pars=p=>{let i=-1,c,n=x=>(c=p[++i],x?0:_()),N=(x,...y)=>(y.i=x,y),Q=x=>{throw new Error("@"+i+" "+x)},l=x=>x[x.length-1]
   let _=n=>{while(1){while(In(n?" \t\n":" \t",p[i]))i++;if(p[i]=='/'&&(In(' \n',p[i-1])||!i)){i++;while(p[i]&&p[i]!='\n')i++;i++;continue};break};c=p[i]||''}
   let In=(x,y)=>x.includes(y)
@@ -130,8 +130,7 @@ let kc=(P,A,S)=>{ //program(string), target:c,w, step:pars,comp,lift..
   let fn,si=['sym','i'],ii=_=>{if(!(fn[4].slice(1).map(x=>x[1])).includes('i')){si.T='i';si.i=fn.i;fn[4].push(si)}},f=x=>{if(!Array.isArray(x))return;if(x[0]=='fun')fn=x;x.forEach(f);
    if(x[0]=='cal'&&x[1]=='Tak'&&x[2].T=='i'&&x[2][0]!='num'){x[0]='tak';x.T='K';x[1]=x[2];x[2]=x[3];x.slice(3);ii()}
    if(x[0]=='tak'&&x[2][0]=='dya'&&x[2][2][0]=='cal'&&x[2][2][1]=='C')x[2].T='c';  //type exception: Cx has type i
-   if(x[0]=='mon'&&x[1][0]=='drv'&&x[1][1][0]=='adv'&&x[1][1][1]=='/'&&x[1][2].T=='i'&&x[1][2][0]!='num'){x[0]='lop';x[0].T='';x[1]=x[1][2];ii();}
-  }
+   if(x[0]=='mon'&&x[1][0]=='drv'&&x[1][1][0]=='adv'&&x[1][1][1]=='/'&&x[1][2].T=='i'&&x[1][2][0]!='num'){x[0]='lop';x.T='';x[1]=x[1][2];ii();}}
   a.forEach(f)}
  
  let cord=a=>{   //evaluate function parameters right-to-left    //todo >2args
@@ -140,8 +139,7 @@ let kc=(P,A,S)=>{ //program(string), target:c,w, step:pars,comp,lift..
    x.forEach(x=>e|=f(x,e));
    if(e&&x.T=='K'&&x[0]=="cal"&&x.length==4&&x[2][0]!='num'&&x[3][0]!='num'&&!(x[2][0]=='sym'&&x[3][0]=='sym')){x.splice(1,0,'$2');x[2]=N(x.i,'sym',x[2]);}  //order doesn't matter if one of 2 args is num or both are sym.
    if(x.T=='K'&&((x[0]=="cal"&&(!(F.includes(x[1]))))))e=1;
-   return e;
-  }
+   return e;}
   a.forEach(x=>f(x,0))}
 
  let swap=a=>{   //swap cmp ops; swap xy for ops where it matters introducing locals: y set x get, keep track of live vars, e.g: (x<<y)%z needs 2 temps
@@ -395,45 +393,7 @@ let wb=a=>{let o=[0,97,115,109,1,0,0,0],p=(...x)=>o.push(...x)  //1type 2import 
  D.length?ws(11,D.map(x=>[0,0x41,...eu(x[0]),11,...eu(x[1].length),...x[1]])):0;return new Uint8Array(o)}
 */
 
-if(!P)return`Cut{n:(ix<0? ny%-ix :ix);x:(Ki ny%n)*!Ki n}`
-//if(!P)return`f(K:Ki){y#Cxi}\ng(K:Ki){y#Fxi}\nh(K:Ki){y#Zxi}`
-//if(!P)return`f(i:K){tx0}`  //todo tx0 nx0 px0 rx0 => T(x[0]) not T(x)[0]
-/*
- if(!P)return`f{a:b:c:x;-a}`
- if(!P)return`f{a:a:b:x;x}`
- if(!P)return`f{b:x;a:b;x}`
- if(!P)return`f{a:b:x;x}`
- if(!P)return`f{a:x*x;a:y-y;x+y}`
- if(!P)return`f{a:a:a:x}`
- if(!P)return`f{a:b:c:x;1+x}`
- if(!P)return`f{a:y+:c:x;1+x}`
- if(!P)return`g{x+:y;y}`
- if(!P)return`f{a:a:x;1+x}`
- if(!P)return`f{a+:a:x;1+x}`
- if(!P)return`f{a:x;x}g{x+:y;y}h{a[i]:x;x}j{a[i]+:x;x}`
- if(!P)return`R0(:j){x}Kf(K:f){r:Ktn[3;1];Fr0:x;Ktx[-3;pr]}Ktx(K:ip){jy|jx<<56}
-Ktn(K:ii){r:Ma 8+y<<x?[3;0;2;3;4];r+:8;Ir[-2]:1;Ir[-1]:y;Ktx[x;r]}`
-*/
- if(!P)return`
 
-Ki(K:i){Ktx[2;px]} Kf(K:f){r:Ktn[3;1];Fr0:x;Ktx[-3;px]} Kz(K:z){r:Ktn[1;4];Zr0:x;Ktx[-4;px]}
-K0(:j){t:0;t:x>>56;p:px-8;c:Ix[-2]-1;!c? if(!t)n:Ix[-1];n/K0 Jxi; Mf px-8; :Ix[-2]:c}
-Ktx(K:ip){jy|jx<<56} Ktn(K:ii){r:Ma 8+y<<x?[3;0;2;3;4];r+:8;Ir[-2]:1;Ir[-1]:y;Ktx[x;r]}
-Ufy{(!nx? x :t:tx0);!t? x :(n:nx)/if(t~txi)t:0;break; t?[n#Cxi;n#Ixi;n#Fxi;n#Zxi]}
-
-`.trim()
-
- 
- /*
- P=`/you can edit the input
- f{x+/a:y}        /dyadic with local a
- g(i:Kii){x;y;z}  /func with signature
- h{1+x? 2*x :3*y} /ternary
- q{if(1<x)x:+1;y*:2; x+y}  /if-body extends to ;(space) without {}
- f{{x+y}[1;2]}    /inner lambda needs to be liftet
- `
- */
- 
  let indicate=(s,i,p)=>{let v=p.split("\n"),n=v.map(x=>1+x.length),c=i,l;for(l=0;l<n.length;l++){if(n[l]>c)break;c-=n[l]};return `k:${1+l}:${1+c} ${s.split(' ')[0]}\n${v[l]}\n${" ".repeat(c)}^${s.replace(/@\d+ /,"")}\n`}
 
  let wc=x=>{if("undefined"!=typeof Deno)return x;let m=new WebAssembly.Module(x);new WebAssembly.Instance(m,{Math:Math});return x}
@@ -446,11 +406,12 @@ Ufy{(!nx? x :t:tx0);!t? x :(n:nx)/if(t~txi)t:0;break; t?[n#Cxi;n#Ixi;n#Fxi;n#Zxi
 
 if("undefined"!=typeof Deno){
  let P="",A="c",f="out",s,argv=process.argv.slice(2),read=x=>new TextDecoder("utf-8").decode(Deno.readFileSync(x))
+ if(!argv.length){f="k";P=read("k")}
  for(s of argv){
   if("c w l t".includes(s))A=s;
   else if(s.endsWith(".k")){f=s.slice(-2);P+=read(s)}
   else{throw new Error(s)}}
  if(!P)P=kc(0);
- f+="."+A; s=kc(P,A); if(s.constructor==Uint8Array){Deno.stdout.write(s);Deno.exit(0)};if(s.startsWith("k:")){console.error(s);Deno.exit(1);} console.log(s);}
+ f+="."+A; s=kc(P,A,A); if(s.constructor==Uint8Array){Deno.stdout.write(s);Deno.exit(0)};if(s.startsWith("k:")){console.error(s);Deno.exit(1);} console.log(s);}
 
 

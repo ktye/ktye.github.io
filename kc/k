@@ -9,7 +9,7 @@ Bot{jy<0? jz<0? x[y;z] :nz#x[y;zi] :jz<0? ny#x[yi;z] :if(nx~ny)Q; nx#x[yi;zi]}  
 Pri{if(jy<0)Q;x[ny#yi;ny#y i-1]} Ovr{s:@x;(ny-1)/s:x[s;y 1+i];s} Scn{s:@x; ny#i? x[s;yi] :s}     / n(length) t(type) r(refcount) p(pointer) s(element-size) 
 Jon{if(jy<0)Q;r:@y;(ny-1)/{r,:x;r,:y 1+i}; r} Spl{if(!jx<0)Q; if(jy<0)Q; r:(0,!y=x)^y;if(nr)r0:1_r0; r}
 Fix{r:y;while(r~y:x y)r:y; r} Fxs{r:y;s:,r;while(r~x y)r:y;s,:r; r}
-Sum{jx<0? x :tx?[Ovr[Add;x];nx#Sum Upt[2;x];{s:0;nx/s+:Ixi;Ki s};{s:0.0;nx/s+:Fxi;Kf s};{s:0a;nx/s+:Zxi;Kz s};Q]}
+Sum{jx<0? x :tx?[Ovr[Add;x];nx#Sum Upt[2;x];[s:0;nx/s+:Ixi;Ki s];[s:0.0;nx/s+:Fxi;Kf s];[s:0a;nx/s+:Zxi;Kz s];Q]}
 
 Fst{x0} Enl{Ufy 1i#x} Til{tx=2? Wer x :tx~-2? Q :ix#i} Cnt{jx<0? 1 :tx>4? tx-4 :nx}
 Grp{a:Unq x;(,a),ta? na#!x=ai :na#!x(~~)\ai} Rev{jx<0? x :x@nx#nx-i-1}

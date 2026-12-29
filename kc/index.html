@@ -54,12 +54,10 @@ let tree=a=>{let ce=x=>document.createElement(x),ac=(x,y)=>(x.appendChild(y),x),
 </script>
 <script src="kc"></script>
 <script>let a;
-i.value=kc(0);
 let xxd=(x,t, s,i,o,O)=>(t=t?t:0,i=0,o=x.length+" bytes\n",O=x=>o+=x,s="  ",x.forEach((x,i)=>{
  if(0==i%16)(O((i?s+"\n":"")+(i+t).toString(16).padStart(8,'0')+":"),s="  ")
  if(0==i%2)O(" ");O(x.toString(16).padStart(2,'0'));s+=(x>31&&x<127)?String.fromCharCode(x):"."}),(i=x.length%16),O(i?" ".repeat(2.5*(16-x.length%16)):""+s),o)
 let compile=(A,S)=>{A=ofmt.value;S=document.querySelector('input[name="tview"]:checked').id.slice(1);o.textContent=out.innerHTML='';a=kc(i.value,A,S);if(a.constructor==Uint8Array)a=xxd(a);"string"==typeof a?(o.textContent=a):showtree(a)}
-compile()
 </script>
 <script>fetch("k").then(r=>r.text()).then(r=>{i.value=r;compile()})</script>
 </body>
