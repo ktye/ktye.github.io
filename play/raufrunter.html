@@ -1,0 +1,335 @@
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>rauf-runter</title><link rel=icon href="../kelas16.png">
+<style>
+    :root {
+      --felt: #17694f;
+      --felt-dark: #12543f;
+      --card: #fffdf6;
+      --ink: #20252b;
+      --muted: #d2e5dc;
+      --gold: #f5d36a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 1rem;
+      display: grid;
+      place-items: center;
+      background: #101b19;
+      color: white;
+      font-family: system-ui, sans-serif;
+    }
+
+    .table {
+      width: min(100%, 900px);
+      min-height: 680px;
+      padding: clamp(1rem, 4vw, 2rem);
+      border: 8px solid #603d2c;
+      border-radius: 2rem;
+      background:
+        radial-gradient(ellipse at center, var(--felt), var(--felt-dark));
+      display: grid;
+      grid-template-rows: auto 1fr auto auto;
+      gap: 1.3rem;
+      overflow: hidden;
+    }
+
+.pile {
+  position: relative;
+  width: clamp(42px, 10vw, 68px);
+  aspect-ratio: 5 / 7;
+}
+
+.pile > .card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pile > .card:not(:last-child) {
+  display: none;
+}
+
+.pile > .card:last-child {
+  cursor: grab;
+}
+.pile:empty::before { content: ""; position: absolute; inset: 0; border: 2px dashed #b8c0c8; border-radius: 8px; background: #68717b; opacity: 0.8; }
+
+    .opponent {
+      display: grid;
+      justify-items: center;
+      gap: .7rem;
+    }
+
+    .opponent-cards,
+    .front-cards,
+    .side-cards,
+    .hand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .55rem;
+    }
+
+    .hidden-hand {
+      display: flex;
+      gap: .25rem;
+      opacity: .8;
+    }
+
+    .hidden-card {
+      width: 22px;
+      height: 31px;
+      border: 1px solid #fff;
+      border-radius: 4px;
+      color:#ffffff00;
+      background: repeating-linear-gradient(
+        45deg, #293c91, #293c91 4px, #d8dff7 4px, #d8dff7 6px
+      );
+    }
+.pile > .hidden-card:not(:last-child) { display: none; }
+
+
+    .middle {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: clamp(.5rem, 3vw, 1.5rem);
+    }
+
+    .side-cards {
+      flex-direction: column;
+      gap: .55rem;
+    }
+
+    .deck-area {
+      display: grid;
+      justify-items: center;
+      gap: .5rem;
+    }
+
+    .deck {
+      width: 62px;
+      height: 88px;
+      border: 2px solid white;
+      border-radius: 9px;
+      background: repeating-linear-gradient(
+        45deg, #293c91, #293c91 7px, #d8dff7 7px, #d8dff7 10px
+      );
+      box-shadow: 3px 4px 0 #102d24;
+    }
+
+    .player-area {
+      display: grid;
+      justify-items: center;
+      gap: .85rem;
+    }
+
+    .front-cards { margin-bottom: .2rem; }
+/*
+    .card {
+      width: clamp(42px, 10vw, 68px);
+      aspect-ratio: 5 / 7;
+      flex: 0 0 auto;
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 3px 7px #0005;
+      display: grid;
+      place-items: center;
+      font-size: clamp(1rem, 3vw, 1.5rem);
+      font-weight: 700;
+    }
+    */
+.card {
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif;
+  font-size: clamp(3rem, 7vw, 4rem);
+  color: #111;
+}
+.front-pile .card,
+.side-pile .card { font-size:clamp(2rem,10vw,4rem); }
+
+.card.red { color: #c63838; }
+.card.back { border: 2px solid white; background: repeating-linear-gradient( 45deg, #293c91, #293c91 7px, #d8dff7 7px, #d8dff7 10px); }
+
+.card.moving { animation: deal 300ms ease-out; }
+@keyframes deal {
+  from { transform: translateY(-18px) scale(.9); opacity: .5; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+    .hand {
+      width: 100%;
+      min-height: 105px;
+      padding: .6rem .4rem;
+      overflow-x: auto;
+      justify-content: center;
+      scrollbar-width: thin;
+    }
+
+    .hand .card { width: clamp(38px, 8vw, 60px); }
+
+    .hand .card:first-child { margin-left: 0; }
+
+    .hand-note {
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    @media (max-width: 520px) {
+      body { padding: .4rem; }
+
+      .table {
+        min-height: 600px;
+        padding: 1rem .55rem;
+        border-width: 5px;
+        border-radius: 1.25rem;
+        gap: 1rem;
+      }
+
+      .middle { gap: .35rem; }
+      .side-cards { gap: .4rem; }
+      .deck { width: 48px; height: 68px; }
+      .opponent-cards, .front-cards { gap: .35rem; }
+      .hand { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="table" aria-label="Card game table">
+    <section class="opponent">
+      <div id="yourhand" class="hidden-hand">
+      </div>
+      <div class="opponent-cards">
+	  <div class="pile" data-pile="yours" id="yourpile"></div>
+	  <div style="width:2em"></div>
+	  <div id="you0" class="pile"></div>
+	  <div id="you1" class="pile"></div>
+	  <div id="you2" class="pile"></div>
+	  <div id="you3" class="pile"></div>
+      </div>
+    </section>
+
+    <section class="middle">
+	<div class="side-cards"> <div id="leftPile" class="pile side-pile" data-pile="side" data-inc="1" data-def="-1"></div></div>
+      	<div class="deck-area"> <div class="deck" role="img" aria-label="Draw deck"></div> </div>
+	<div class="side-cards"> <div id="rightPile" class="pile side-pile" data-pile="side" data-inc="0" data-def="13"></div> </div>
+    </section>
+
+    <section class="player-area">
+
+	<div class="front-cards">
+	  <div id="my0" class="pile front-pile" data-pile="front"></div>
+	  <div id="my1" class="pile front-pile" data-pile="front"></div>
+	  <div id="my2" class="pile front-pile" data-pile="front"></div>
+	  <div id="my3" class="pile front-pile" data-pile="front"></div>
+	  <div style="width:2em"></div>
+	  <div class="pile front-pile" data-pile="mine" id="mypile"></div>
+	</div>
+      <div id="myhand" class="hand" data-pile="hand"></div>
+    </section>
+  </main>
+
+<script>
+  let state=0; //0(playing) 1(card dropped) 2(card dropped) 3(waiting)
+  const table = document.querySelector(".table");
+  let draggedCard = null;
+  let sourcePile = null;
+  let ge=x=>document.getElementById(x)
+  let pd=e=>e.preventDefault()
+  let rand=n=>Math.floor(Math.random()*n)
+
+  let newcard=h=>{let c=document.createElement("div"),t=cards[rand(4*13)];c.innerHTML=t;c.classList.add(h?"hidden-card":"card",Math.floor(cards.indexOf(t)/13)<2?"black":"red");c.draggable=true;return c}
+  let dealall=m=>{if(!m.length)return;let x=m.pop();moveCard(x[0],x[1]);setTimeout(()=>dealall(m),200)}
+  let newgame=()=>{let m=[];
+   for(let i=0;i< 8;i++)m.push([newcard(1),yourhand],[newcard(),myhand]);
+   for(let i=0;i<15;i++)m.push([newcard(i<14),yourpile],[newcard(i<14),mypile]);
+   m.reverse();dealall(m)}
+  let dealhand=p=>{if(p.childElementCount>7)return;moveCard(newcard(p==yourpile),p);setTimeout(()=>dealhand(p),200)}
+
+  let uncover=c=>{c.classList.remove("hidden-card");c.classList.add("card");return c}
+  let canDrop=(card, targetPile)=>{
+    if (!card || !targetPile) return false;
+    const source = card.closest(".pile");
+    const sourceType = source?.dataset.pile ?? "hand";
+    const targetType = targetPile.dataset.pile;
+    const pre = targetPile.childElementCount?val(targetPile.lastElementChild.innerText):+targetPile.dataset.def;
+    const cur = val(card.innerText);
+    const inc=+targetPile.dataset.inc,nxt=inc?pre+1:pre-1;
+    if (sourceType === "hand"  && targetType === "front") return state<2;
+    if (sourceType === "front" && targetType === "side")  return nxt==cur&&!state;
+    if (sourceType === "hand"  && targetType === "side")  return nxt==cur&&!state;
+    if (sourceType === "mine"  && targetType === "side")  return/* nxt==cur&&*/!state;
+    return false;
+  }
+
+  let fromPile;
+  table.addEventListener("dragstart", e=>{
+    const card = e.target.closest(".card"); if (!card) return;
+    sourcePile = card.parentElement;
+    draggedCard = card; fromPile=sourcePile;
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", "card"); });
+
+  table.addEventListener("dragover", e=>{const targetPile = e.target.closest(".pile");
+    if (canDrop(draggedCard, targetPile)) { pd(e); event.dataTransfer.dropEffect = "move"; } });
+
+  table.addEventListener("drop",e=>{const targetPile = e.target.closest(".pile");
+    if (!canDrop(draggedCard, targetPile)) return;
+    pd(e); if(targetPile.dataset.pile=="front"){state++;if(state==2){dealhand(myhand);youplay()}}
+
+    if (targetPile.dataset.pile === "side") {
+	  targetPile.replaceChildren(draggedCard);
+    } else {
+	  targetPile.appendChild(draggedCard);
+    }
+    if(fromPile&&fromPile.id=="mypile"){let c=fromPile.lastElementChild;uncover(c)}
+
+    draggedCard = null;
+    sourcePile = null;
+  });
+
+  myhand.addEventListener("dragstart",e=>{if(state>2)return pd(e);
+    const card = e.target.closest(".card"); if (card) draggedCard = card; });
+
+  let moveCard=(card, destination)=>{ destination.appendChild(card); card.classList.remove("moving"); void card.offsetWidth;
+   card.classList.add("moving"); card.addEventListener("animationend", () => {
+	   card.classList.remove("moving"); 
+	   if(destination==leftPile&&val(card.textContent)==12)while(leftPile.firstChild)leftPile.firstChild.remove();
+	   if(destination==rightPile&&val(card.textContent)==0)while(rightPile.firstChild)rightPile.firstChild.remove();
+   }, { once: true });}
+
+  let topcard=p=>p.lastElementChild
+  let topval=p=>val(topcard(p).textContent)
+  let yp=()=>setTimeout(youplay,200)
+  let youplay=()=>{let a=leftPile.childElementCount?topval(leftPile)+1:0,b=rightPile.childElementCount?topval(rightPile)-1:13;
+      if(state==5){state=0;return}
+      if(state>2){let n=yourhand.childElementCount;let i=rand(n),t=ge("you"+rand(4));moveCard(uncover(yourhand.children[i]),t);state++;return yp()}; 
+      if(!yourhand.childElementCount)dealhand(yourpile);
+      if(a==topval(yourpile)){moveCard(uncover(topcard(yourpile)),leftPile)}
+      if(b==topval(yourpile)){moveCard(uncover(topcard(yourpile)),rightPile)}
+      for(let i=0;i<7;i++){let c=yourhand.children[i];if(!c)break;let v=val(c.textContent);
+       if(v==a){moveCard(uncover(c),leftPile);return yp()}
+       if(v==b){moveCard(uncover(c),rightPile);return yp()}}
+      for(let i=0;i<8;i++){let p=ge("you"+i);if(p&&p.childElementCount){let c=topcard(p),v=topval(p);
+       if(v==a){moveCard(uncover(c),leftPile);return yp()}
+       if(v==b){moveCard(uncover(c),rightPile);return yp()}}}
+      state++;yp()}
+  let you=()=>{state=2;youplay()}
+
+  const cards = Array.from("🂡🂢🂣🂤🂥🂦🂧🂨🂩🂪🂫🂭🂮🃑🃒🃓🃔🃕🃖🃗🃘🃙🃚🃛🃝🃞🂱🂲🂳🂴🂵🂶🂷🂸🂹🂺🂻🂽🂾🃁🃂🃃🃄🃅🃆🃇🃈🃉🃊🃋🃍🃎");
+  let val=x=>cards.indexOf(x)%13;
+  document.addEventListener("contextmenu",e=>e.preventDefault());
+  newgame();
+</script>
+
+</body> </html>
+
+
+
+
+
+
