@@ -1,0 +1,65 @@
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>mastermind</title>
+<style>
+:root { color-scheme: dark; --bg: #151923; --panel: #202634; --hole: #11151d; --text: #f3f5f8; --muted: #aab3c2; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; padding: 1rem; display: grid; place-items: center; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, sans-serif; }
+main { width: min(100%, 430px); }
+header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+h1 { margin: 0; font-size: 1.5rem; }
+.status { color: var(--muted); font-size: .9rem; }
+.board { display: grid; gap: .55rem; padding: .8rem; background: var(--panel); border-radius: 1rem; }
+.row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 2.5rem; align-items: center; gap: .5rem; min-height: 2.8rem; }
+.slot, .peg { width: 100%; aspect-ratio: 1; max-width: 2.7rem; justify-self: center; border: 0; border-radius: 50%; background: var(--hole); }
+.slot { border: 2px solid #394252; }
+.feedback { display: grid; grid-template-columns: repeat(2, 9px); justify-content: center; gap: 4px; }
+.feedback i { width: 9px; aspect-ratio: 1; border-radius: 50%; background: #394252; }
+.feedback .b { background:black }
+.feedback .w { background:white }
+.controls { margin-top: 1rem; padding: 1rem; background: var(--panel); border-radius: 1rem; }
+.palette { display: flex; justify-content: center; flex-wrap: wrap; gap: .7rem; margin: .7rem 0 1rem; }
+.peg { cursor: pointer; max-width: 3rem; border: 2px solid #ffffff33; }
+.red { background: #ef5350; }
+.blu { background: #448aff; }
+.grn { background: #66bb6a; }
+.yel { background: #ffca28; }
+.pur { background: #ab67d5; }
+.ora { background: #ff8a3d; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+button.action { min-height: 44px; border: 0; border-radius: .7rem; background: #5268e8; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+button.action.secondary { background: #394252; }
+button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+@media (max-width: 360px) { body { padding: .65rem; } .board { gap: .4rem; padding: .6rem; } .row { gap: .35rem; } h1 { font-size: 1.3rem; } }
+</style></head><body><main><header></header>
+<section class="board" id="board"></section>
+<section class="controls" aria-label="Choose your code">
+ <div class="palette" aria-label="Color palette">
+  <button class="peg red" onclick="bt(0)"></button>
+  <button class="peg blu" onclick="bt(1)"></button>
+  <button class="peg grn" onclick="bt(2)"></button>
+  <button class="peg yel" onclick="bt(3)"></button>
+  <button class="peg pur" onclick="bt(4)"></button>
+  <button class="peg ora" onclick="bt(5)"></button>
+ </div>
+ <div class="actions"><button class="action secondary" onclick="cl()">Clear</button> <button class="action" onclick="pl()">Ok</button></div>
+</section></main>
+
+<script>
+for(let i=8;i>=0;i--){board.innerHTML+=`<div class="row" id="row${i}"> 
+ <button class="slot"></button> <button class="slot"></button>
+ <button class="slot"></button> <button class="slot"></button>
+ <span class="feedback" id="fed${i}"> <i></i><i></i><i></i><i></i> </span>
+ </div>`}
+
+let ge=x=>document.getElementById(x)
+let sec=[0,0,0,0].map(_=>Math.floor(Math.random()*6))
+let gue=[0,0,0,0]
+let bw=()=>{let b=0,w=0,g=gue.slice(),s=sec.slice(),i,j;for(i=0;i<4;i++)if(g[i]==s[i]){b++;s[i]=8;g[i]=9};for(i=0;i<4;i++)if((j=s.indexOf(g[i]))>=0){w++;s[j]=8}return[b,w]}
+let ovr=0;
+let row=0;
+let idx=0;
+let c=i=>"red blu grn yel pur ora".slice(4*i,3+4*i)
+let ro=()=>ge(`row${row}`)
+let pl=()=>{if(idx<4||ovr)return;let i,[b,w]=bw(),r=ge("fed"+row);row++;idx=0;for(i=0;i<4;i++)r.children[i].className=i<b?"b":i<b+w?"w":"";ovr=4==b;}
+let cl=()=>(idx=0,Array.from(ro().children).filter((_,i)=>i<4).forEach(x=>x.className="slot"))
+let bt=i=>{if(ovr||idx>3)return;gue[idx]=i;ro().children[idx++].className="peg "+c(i)}
+</script></body></html>
