@@ -1,5 +1,5 @@
 Ki(K:i){Ktx[2;px]} Kf(K:f){r:Ktn[3;1];Fr0:x;Ktx[-3;pr]} Kz(K:z){r:Ktn[1;4];Zr0:x;Ktx[-4;px]}     /  +   -   *   %   !   &   |   <   >   =   ~   ,   ^   #   _   $   =   @   .  
-Kc(K:i){Ktx[1;px]}K0(:j){t:0;t:x>>56;p:px-8;c:Ix[-2]-1;!c? if(!t)n:Ix[-1];n/K0 Jxi; Mf px-8; :Ix[-2]:c} / abs neg sqr sqt til flp rev asc dsc grp not enl srt cnt flr str unq fst val
+Kc(K:i){Ktx[1;px]}R0(:j){t:0;t:x>>56;p:px-8;c:Ix[-2]-1;!c? if(!t)n:Ix[-1];n/R0 Jxi; Mf px-8; :Ix[-2]:c} / abs neg sqr sqt til flp rev asc dsc grp not enl srt cnt flr str unq fst val
 Ktx(K:ip){jy|jx<<56}Ktn(K:ii){r:Ma 8+y<<x?[3;0;2;3;4];r+:8;Ir[-2]:1;Ir[-1]:y;Ktx[x;r]}           / add sub mul div mod min max les mor eql neq cat cut tak drp fmt fnd atx cal
 Ufy{(!nx? x :t:tx0);!t? x :(n:nx)/if(t~txi)t:0;break; t?[n#Cxi;n#Ixi;n#Fxi;n#Zxi]}               /  '   '   '   '   /   /   /   /   \   \   \  \     $[c;cnd;else]     if(c)e;
 Exl{!tx? x :r:Ktn[0;nx];tx-1?[nx/Jri:Kc Cxi;nx/Jri:Ki Ixi;nx/Jri:Kf Fxi;nx/Jri:Kz Zxi];r}        / ech pri bot bin ovr fix ecr jon scn fxs ecl spl   ?[i;swc;def]   while(c)e;
@@ -11,6 +11,7 @@ Jon{if(jy<0)Q;r:@y;(ny-1)/{r,:x;r,:y 1+i}; r} Spl{if(!jx<0)Q; if(jy<0)Q; r:(0,!y
 Fix{r:y;while(r~y:x y)r:y; r} Fxs{r:y;s:,r;while(r~x y)r:y;s,:r; r}
 Sum{jx<0? x :tx?[Ovr[Add;x];nx#Sum Upt[2;x];[s:0;nx/s+:Ixi;Ki s];[s:0.0;nx/s+:Fxi;Kf s];[s:0a;nx/s+:Zxi;Kz s];Q]}
 
+Dex(K:jj){R0(x);y}
 Fst{x0} Enl{Ufy 1i#x} Til{tx=2? Wer x :tx~-2? Q :ix#i} Cnt{jx<0? 1 :tx>4? tx-4 :nx}
 Grp{a:Unq x;(,a),ta? na#!x=ai :na#!x(~~)\ai} Rev{jx<0? x :x@nx#nx-i-1}
 Drp{if(tx~-2)Q;if(jy<0)Q;ix<0? (Ki max[0;ix+ny])#y :!nx>ix? Ktn[ty;0] :n:ny-ix;y n#ix+i}
