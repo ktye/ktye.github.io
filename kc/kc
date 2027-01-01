@@ -5,14 +5,14 @@
   let In=(x,y)=>x.includes(y)
   let sy=c=>/[A-Za-z]/.test(c),ys=c=>/[A-Za-z0-9.]/.test(c),yn=c=>In("0123456789",c),ym=c=>In('abcdefghijklmnopqrstuvxwyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789)]}"',c),yy=c=>In(":+-*%!&|<>=~,^#_$?@.",c),YY=c=>In("/\\'[",c)
   let ya=c=>In("/\\'",c),yx=c=>In("$@.",c),yo=c=>In("({[",c),yc=c=>In("]})",c),ye=c=>In(";\n",c),yb=$=>p[i-1]!=' '&&(c==':'||yy(c)&&p[1+i]==':'),yi=x=>x[0]=='sym'&&(p[i-1]=='i'||yn(p[i-1])),yC=x=>In(['num','vec'],x[0])
-  let A="",L=[],F=[],AL="xyzabcdefghijklmnopqrstuvw",v=x=>In(['opr','drv','com','prj'],x[0])
+  let A="",L=[],F=['R0'],AL="xyzabcdefghijklmnopqrstuvw",v=x=>In(['opr','drv','com','prj'],x[0])
   let prg=$=>{let r=[];while(_(1),c)r.push(fun()),c==';'?n():0;return N(0,'prg',...r)}
   let fun=$=>{let j=i,m,s,b,a,l;m=sym();F.push(m[1]);s=sig();b=bdy();a=arg(j,s);l=loc(j,a);A="";L=[];return N(j,'fun',m,s,a,l,b)}
   let arg=(j,s)=>{let a=s[2].length?s[2].length:In(A,'z')?3:In(A,'y')?2:1; return N(j,'arg',...AL.split("").slice(0,a).map(x=>N(j,'sym',x)))}
   let loc=(j,a)=>{a=","+a.slice(1).map(x=>x[1]+",").join("");return N(j,'loc',...L.filter(x=>!(In(a,`,${x},`))).map(x=>N(j,'sym',x)))}
   let sig=$=>{let j=i,k,r='K:';if(c=='(')while(n(),c!=')');if(i!=j)r=p.slice(1+j,i),n();r=((+r)?"K:"+"K".repeat(+r):r).split(":");if(2!=r.length||r[0].length>1){i=j;Q("signature")};return N(j,'sig',...r)}
   let sym=q=>{let j=i,k=i,m,s='',y=0,w=0;if(!sy(c))Q("expected identifier");while(c&&ys(c))s+=c,c=p[++i];if(q&&s=='if'||s=='while')return ifw(j);_();
-   if(q&&s.length>1&&F.indexOf(s)<0&&s[0]!='K'&&(l(s)=="i"||yn(l(s))))y=l(s),s=s.slice(0,-1);    //suffix i09  (index)
+   if(q&&s.length>1&&F.indexOf(s)<0&&(s[0]!='K')&&(l(s)=="i"||yn(l(s))))y=l(s),s=s.slice(0,-1);    //suffix i09  (index)
    if(s.length>1&&F.indexOf(s)<0&&In("ntpr",s[0])){m=s[0];s=s.slice(1)};                         //tx tx0 ntpr
    if(q&&s.length>1&&F.indexOf(s)<0&&/[ijfz]/.test(s[0]))w=s[0],s=s.slice(1+(s[1]=='.'));        //prefix fijz (cast)  CIJZ (ptrtype)
    if(1==s.length&&In("x y z",s)&&!In(A,s))A+=s;if(s=='i'&&!In(L,'i'))L.push('i');s=N(j,'sym',s);j+=s.length-1;  //arity
@@ -75,25 +75,37 @@
   };f(a)}
  
  const math="exp exp2 log log2 cbrt sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh erf erfc ceil floor trunc round atan2 hypot pow".split(" ")
- 
+
+/*
+ let loop=a=>{    // i#(tak)  i/(lop)
+  let fn,si=['sym','i'],ii=_=>{if(!(fn[4].slice(1).map(x=>x[1])).includes('i')){si.T='i';si.i=fn.i;fn[4].push(si)}},f=x=>{if(!Array.isArray(x))return;if(x[0]=='fun')fn=x;x.forEach(f);
+   if(x[0]=='cal'&&x[1]=='Tak'&&x[2].T=='i'&&x[2][0]!='num'){x[0]='tak';x.T='K';x[1]=x[2];x[2]=x[3];x.slice(3);ii()}
+   if(x[0]=='tak'&&x[2][0]=='dya'&&x[2][2][0]=='cal'&&x[2][2][1]=='C')x[2].T='c';  //type exception: Cx has type i
+   if(x[0]=='mon'&&x[1][0]=='drv'&&x[1][1][0]=='adv'&&x[1][1][1]=='/'&&x[1][2].T=='i'&&x[1][2][0]!='num'){x[0]='lop';x.T='';x[1]=x[1][2];ii();}}
+  a.forEach(f)}
+*/
+
  let type=a=>{   //type each node
-  let X={Ma:'p',Mf:'',break:'',max:'i',Q:''},Y={Ma:'i',Mf:'p'},N=(x,...y)=>(y.i=x,y),rt,fn=a.filter(x=>x[0]=='fun');
-  math.forEach(x=>{X[x]='f';Y[x]="atan2 hypot pow".includes(x)?'ff':'f'})
+  let X={Ma:'p',Mf:'',break:'',max:'i',Q:'',T:'i'},Y={Ma:'i',Mf:'p',T:'j'},N=(x,...y)=>(y.i=x,y),rt,fn=a.filter(x=>x[0]=='fun');
+  math.forEach(x=>{X[x]='f';Y[x]="atan2 hypot pow".includes(x)?'ff':'f'});for(let i=0;i<9;i++)X['K'+i]='K';
   fn.forEach(x=>{x.T=x[2][1];X[x[1][1]]=x.T;Y[x[1][1]]=x[2][2]||'K'.repeat(x[3].length-1);x[2][2]=(!x[2][2])?'K'.repeat(x[3].length-1):x[2][2];x[2][2].split("").forEach((t,i)=>x[3][1+i].T=t)}); //X={'name':'K'} namespace:funcs/arg/loc/glo
   let e=x=>{console.error(x);throw new Error("@"+x.i+" type: "+Li(x))},t0=x=>'',t1=x=>x[1].T,t2=x=>x[2].T,tl=x=>x[x.length-1].T,lup=x=>(x[1] in X)?X[x[1]]:e(x),nm=(x,s)=>(x=x[1],s=x[x.length-1],x.includes("a")?"z":x.includes(".")?"f":"i");
   let cst=(t,x,r)=>(t==x.T?0:t=='K'?toK(x):x[0]=='num'&&x.T=='i'?x.T=t:x[0]=='mon'&&x[2][0]=='num'?(x.T=t,x[2].T=t):(r=x.slice(),(r.i=x.i),(r.T=x.T),x.splice(1),x[0]='cst',x[1]=t,x[2]=r,x.T=t),t)
   let toK=x=>{let t=x.T,r=x.slice();if(x[0]=='opr'){x.T='K';return'K'};if(t=='j')return 'K';r.i=x.i;r.T=t;x[0]='cal';x.T='K';x[1]='K'+('ifz'.includes(t)?t:e(x));x.splice(2);x[2]=r;return 'K'}
-  let tak=x=>x[1][0]=='opr'&&x[1][1]=='#'&&x[2].T=='i'&&x[2][0]!='num'
+  let tak=x=>{if(x[1][0]=='opr'&&x[1][1]=='#'&&x[2].T=='i'&&x[2][0]!='num'){x[0]='tak';x[1]=x[2];x[2]=x[3];/*ii()*/;return 1}return 0} //todo add local i
+  let lop=x=>{if(x[0]=='mon'&&x[1][0]=='drv'&&x[1][1][0]=='adv'&&x[1][1][1]=='/'&&x[1][2].T=='i'&&x[1][2][0]!='num'){x[0]='lop';x[1]=x[1][2];/*todo ii()*/;return 1};return 0}
   let tet=x=>{if(x.length!=6)e(x);for(let i=2;i<6;i++)if(x[i].T!='K')toK(x[i]);return'K'} // cal Amd x i f t
   let mac=(x,i)=>{if('Amd'==x[1]||'Dmd'==x[1])return tet(x);i="NTRPIJCFZ".indexOf(x[1][1]);if(i<0)e(x);return x.T=i<3?'i':x[1][1].toLowerCase()}
-  let cal=x=>(x[1][1]=='@'&&x[2][0]=='sym'&&(x[2][1]in Y)?(ca(x[2][1],x[3]),x):x)
+  let cal=x=>x[1][1]=='@'&&x[2][0]=='sym'&&(x[2][1]=='K?'?FK(x):x[2][1]in Y)?(ca(x[2][1],x[3]),x):x
+  let tk=x=>{if(x[1].T=='K'||x[1][0]=='num'){x[0]='cal';x.splice(1,0,"Tak");x.splice(4)}else if(x[2][2][0]=='cal'&&x[2][2][1]=='C'){x[2].T='c'}return'K'}
   let ca=(f,x)=>{let i,a=Y[f],n=a.length,m=x[0]=='lst'?x.length-1:1;if(n!=m)e(x);if(n-1){for(i=0;i<n;i++)cst(a[i],x[1+i])}else cst(a,x);}
-  let dy=x=>tak(x=cal(x))?x.T='K':x[2].T==x[3].T?x[2].T:x[1][1]=='@'&&x[3].T=='i'?x[2].T:x[1][1]=='@'?lup(x[2]):x[2].T=='K'?toK(x[3]):x[3].T=='K'?toK(x[2]):x[2].T=='i'?cst(x[3].T,x[2]):x[3].T=='i'?cst(x[2].T,x[3]):(console.error(x),e('type'))
-  let mo=x=>x[1][0]=='opr'?(x[1][1]=='!'?'i': "+@".includes(x[1][1])&&x[2].T=='z'?'f':x[1][1]=='%'?(cst('f',x[2]),'f'):x[2].T=='z'&&"Re Im @".includes(x[1][1])?'f':t2(x)):t2(x)
+  let dy=x=>(tak(x=cal(x))?x.T='K':x[2].T==x[3].T?x[2].T:x[1][1]=='@'&&x[3].T=='i'?x[2].T:x[1][1]=='@'?lup(x[2]):x[2].T=='K'?toK(x[3]):x[3].T=='K'?toK(x[2]):x[2].T=='i'?cst(x[3].T,x[2]):x[3].T=='i'?cst(x[2].T,x[3]):(console.error(x),e('type')))
+  let fk=x=>(x[0]='sym',x[1]='K?','j'),FK=x=>{let n=x[3][0]=='lst'?x[3].length-1:1;x[2][1]='K'+n;return 0}
+  let mo=x=>lop(x)?'':x[1][0]=='opr'?(x[1][1]=='.'?fk(x):x[1][1]=='!'?'i': "+@".includes(x[1][1])&&x[2].T=='z'?'f':x[1][1]=='%'?(cst('f',x[2]),'f'):x[2].T=='z'&&"Re Im @".includes(x[1][1])?'f':t2(x)):t2(x)
   let bd=x=>{if(rt&&rt!=x[x.length-1].T)cst(rt,x[x.length-1]);return rt}
   let as=x=>{let m=+(5==x.length),xx=x[3+m],s=x[2][0]=='sym'?x[2][1]:'';if(s&&(!m))if(!(s in X))e(x);if(x[1]==':'&&s&&!X[s])X[s]=xx.T;else if(xx.T!=x[2].T)cst(x[2].T,xx);return xx.T}
   let f=x=>{if(!Array.isArray(x))return; if(x[0]=='blk'||x[0]=='bdy'||x[0]=='ter'||x[0]=='iff'){for(let i=1;i<x.length;i++)f(x[i])}else{for(let i=x.length-1;i>0;i--)f(x[i])}
-   let m={sym:lup,num:nm,mon:mo,dya:dy,cal:mac,cst:x=>x[1],blk:tl,bdy:bd,lst:t0,adv:t0,drv:t0,asn:as,ter:t2,iff:t0,whl:t0,jmp:tl,opr:t0};x.T=x.T?x.T:(x[0]in m)?m[x[0]](x):e(x)}
+   let m={sym:lup,num:nm,mon:mo,dya:dy,cal:mac,cst:x=>x[1],blk:tl,bdy:bd,lst:t0,adv:t0,drv:t0,asn:as,ter:t2,iff:t0,whl:t0,jmp:tl,opr:t0,tak:tk};x.T=x.T?x.T:(x[0]in m)?m[x[0]](x):e(x)}
   fn.forEach(x=>{rt=x[2][1];x[3].slice(1).forEach(x=>X[x[1]]=x.T); x[4].slice(1).forEach(x=>X[x[1]]=x.T?x.T:x[1]=='i'?'i':'');f(x[5]);x[4].forEach(x=>"string"!=typeof x?x.T=X[x[1]]:0)})}
  
  let digr=a=>{   //non-k digraphs  <<  >>  <= >=
@@ -114,24 +126,18 @@
   const op=" +   -   *   %   !   &   |   <   >   =   ~   ,   ^   #   _   $   =   @".replaceAll(" ","")
   const o1="Abs Neg Sqr Sqt Til Flp Rev Asc Dsc Grp Not Enl Srt Cnt Flr Str Unq Fst".split(" ")
   const o2="Add Sub Mul Div Mod Min Max Les Mor Eql Neq Cat Cut Tak Drp Fmt Fnd Atx".split(" ")
-  let op1=(x,n)=>x[0]=='opr'?o1[op.indexOf(x[1])]:x,op2=(x,n)=>x[0]=='opr'?o2[op.indexOf(x[1])]:x
-  let fn={Ma:1,Mf:1},K={},al,N=(x,...y)=>(y.i=x,y.T='K',y),f=x=>{if(!Array.isArray(x))return;if(x[0]=='fun')al=[...x[3].map(x=>x[1]),...x[4].map(x=>x[1])];
+  let op1=(x,n)=>x[0]=='opr'?o1[op.indexOf(x[1])]:x,op2=(x,n)=>{if(x[0]=='opr'){x[0]='sym';x.T='K';x[1]=o2[op.indexOf(x[1])]}return x}
+  let fn={Ma:1,Mf:1,T:1},K={},al,N=(x,...y)=>(y.i=x,y.T='K',y),f=x=>{if(!Array.isArray(x))return;if(x[0]=='fun')al=[...x[3].map(x=>x[1]),...x[4].map(x=>x[1])];
    if(x[0]=='dya'&&x[1][0]=='opr'&&x[1][1]=='@'&&x[2][0]=='sym'&&fn[x[2][1]]&&!al.includes(x[2][1])){x[0]='cal';x[1]=x[2][1];let l=x[3];x.splice(2);l[0]=='lst'?x.push(...l.slice(1)):x.push(l);}
    if(x[0]=='opr'&&x.T=='K'&&op.includes(x[1])){let s=o2[op.indexOf(x[1])];x[0]='cal';x[1]='K2';x[2]=N(x.i,'sym',s)}
    if(x[0]=='mon'&&x[1][0]=='opr'&&x.T=='K'&&x[2].T=='K'){x[0]='cal';x[1]=o1[op.indexOf(x[1][1])]};
    if(x[0]=='dya'&&x[1][0]=='opr'&&x.T=='K'/*&&x[2].T=='K'*/){x[0]='cal';x[1]=o2[op.indexOf(x[1][1])];if(x[1]=='Atx'&&x[3].T=='i')x[1]='Ati'}
    if(x[0]=='mon'&&x[1][0]=='drv'&&x.T=='K'){let x1=x[1],x2=x[2];x[0]='cal';x[1]=["Ech","Ovr","Scn"]["'/\\".indexOf(x1[1][1])];x[2]=op1(x1[2]);x[3]=x2}
    if(x[0]=='dya'&&x[1][0]=='drv'&&x.T=='K'){let x1=x[1],x2=x[2],x3=x[3];x[0]='cal';x[1]=["Bot","Ecr","Ecl"]["'/\\".indexOf(x1[1][1])];x[2]=op2(x1[2]);x[3]=x2;x[4]=x3}
+   if(x[0]=='cal'){for(let i=2;i<x.length;i++)if(x[i][0]=='sym'&&x[i].T=='K'&&fn[x[i][1]]){let xi=x[i];xi.T='j';x[i]=N(xi.i,'cal','KF',xi);x[i].T='j'}}
    x.forEach(f)}
   math.forEach(x=>fn[x]=1)
   a.filter(x=>x[0]=='fun').forEach(x=>{fn[x[1][1]]=1; if(x[2][1]=='K'&&x[2][2].length&&x[2][2]=="K".repeat(x[2][2].length))K[x[1][1]]=x[2][2].length});a.forEach(f)}
- 
- let loop=a=>{    // i#(tak)  i/(lop)
-  let fn,si=['sym','i'],ii=_=>{if(!(fn[4].slice(1).map(x=>x[1])).includes('i')){si.T='i';si.i=fn.i;fn[4].push(si)}},f=x=>{if(!Array.isArray(x))return;if(x[0]=='fun')fn=x;x.forEach(f);
-   if(x[0]=='cal'&&x[1]=='Tak'&&x[2].T=='i'&&x[2][0]!='num'){x[0]='tak';x.T='K';x[1]=x[2];x[2]=x[3];x.slice(3);ii()}
-   if(x[0]=='tak'&&x[2][0]=='dya'&&x[2][2][0]=='cal'&&x[2][2][1]=='C')x[2].T='c';  //type exception: Cx has type i
-   if(x[0]=='mon'&&x[1][0]=='drv'&&x[1][1][0]=='adv'&&x[1][1][1]=='/'&&x[1][2].T=='i'&&x[1][2][0]!='num'){x[0]='lop';x.T='';x[1]=x[1][2];ii();}}
-  a.forEach(f)}
  
  let cord=a=>{   //evaluate function parameters right-to-left    //todo >2args
   if(A[0]!="c")return;let F="Ki Kf Kz N P R Dex".split(" ")
@@ -165,7 +171,7 @@
    };a.forEach(f)}
 
  let refc=a=>{   //inc refcount on args, dec on exit, dex sym on asn, remove asn on return
-  let e=(x,y)=>{console.error(x,y);throw new Error("@"+x.i+" "+y+" refc: "+Li(x))},N=(x,t,...y)=>(y.i=x,y.T=t,y),_x={},R=['R0','R1','K1','K2','K3','K4'] //undx
+  let e=(x,y)=>{console.error(x,y);throw new Error("@"+x.i+" "+y+" refc: "+Li(x))},N=(x,t,...y)=>(y.i=x,y.T=t,y),_x={},R=['J','R0','R1','K1','K2','K3','K4'] //undx
   let r1=x=>x[0]=="sym"?(_x[x[1]]=N(x.i,'K','cal','R1',x)):x[0]=="asn"?(_x[x[2][1]]=N(x.i,'K','cal','R1',x)):x,$n=x=>x.startsWith('$'),r0=x=>x.splice(0,3,...x[2]);
   let fn=x=>{_x={};let t=x[2][1],a=x[3].slice(1).filter(x=>x.T=="K").map(x=>x[1]),l=x[4].slice(1).filter(x=>x.T=="K").map(x=>x[1]),al=[...a,...l],b=x[5],u={};l.forEach(x=>u[x]=1);
    let f=x=>{if(!Array.isArray(x))return;
@@ -218,19 +224,22 @@ typedef long K;
 #define Z(x) ((double _Complex*)P(x))
 #define N(x) (I(x)[-1])
 #define R(x) (I(x)[-2])
-#define T(x) ((int)(x>>56))
-#define P(x) ((uintptr_t)(0xffffffffffffff&(K)x))
-#define K1(f) (((uintptr_t)(void*)&(f))|0x0500000000000000)
-#define K2(f) (((uintptr_t)(void*)&(f))|0x0600000000000000)
+#define T(x) ((int)(x>>60))
+#define P(x) ((uintptr_t)(0xfffffffffffffff&(K)x))
+#define K1(x) ((K(*)(K))x)
+#define K2(x) ((K(*)(K,K))x)
 #define $(c,t,e) ((c)?(t):(e))`,
 H2=`
 #define $S(t,c,b,d) ({t _;switch(c){b default:_=(d);};_;})
-#define $C(i,x)   case i:_=(x);break;
+#define $C(i,x)           case i:_=(x);break;
+#define $S0(t,c,b,d) switch(c){b default:d;}
+#define $C0(i,x)     case i:x;break;
 #define W(c,x) {for(i=0;i<(c);i++){x;}}
-#define NC(n,e) ({int _n=(n);K _=Ktn(1,_n);char*_r=(char*)P(x);for(i=0;i<_n;i++){_r[i]=(e);};_r;})
-#define NI(n,e) ({int _n=(n);K _=Ktn(2,_n);int*_r=(int*)P(x);for(i=0;i<_n;i++){_r[i]=(e);};_r;})
-#define NF(n,e) ({int _n=(n);K _=Ktn(3,_n);double*_r=(double*)P(x);for(i=0;i<_n;i++){_r[i]=(e);};_r;})
-#define NZ(n,e) ({int _n=(n);K _=Ktn(4,_n);double _Complex*_r=(double _Complex*)P(x);for(i=0;i<_n;i++){_r[i]=(e);};_r;})
+#define NK(n,e) ({int _n=(n);K _=Ktn(0,_n);K*_r=(K*)P(x);for(i=0;i<_n;i++){_r[i]=(e);};Ufy((K)(uintptr_t)_r);})
+#define NC(n,e) ({int _n=(n);K _=Ktn(1,_n);char*_r=(char*)P(x);for(i=0;i<_n;i++){_r[i]=(e);};(uintptr_t)_r;})
+#define NI(n,e) ({int _n=(n);K _=Ktn(2,_n);int*_r=(int*)P(x);for(i=0;i<_n;i++){_r[i]=(e);};(uintptr_t)_r;})
+#define NF(n,e) ({int _n=(n);K _=Ktn(3,_n);double*_r=(double*)P(x);for(i=0;i<_n;i++){_r[i]=(e);};(uintptr_t)_r;})
+#define NZ(n,e) ({int _n=(n);K _=Ktn(4,_n);double _Complex*_r=(double _Complex*)P(x);for(i=0;i<_n;i++){_r[i]=(e);};(uintptr_t)_r;})
 #define Ma(x) (uintptr_t)malloc((size_t)(x))
 #define Mf(x) free((void*)x)
 #define Mc(d,s,n) memcpy(d,s,(size_t)n)
@@ -246,7 +255,7 @@ H2=`
   let _={},_n=n=>(_[n]=1,n),xw="xyzabcdefghijklmnopqrstuvw",_N=(i,x)=>{let r="";for(i in _){x=xw.slice(0,i).split('');r+=`\n#define _${i}(r,${x.join(',')}) ({K _=(r);${x.map(x=>'R0('+x+')').join(';')};_;})`};return r}
   let $={},$n=(x,n)=>(x[0]=='$'&&(n=+x.slice(1))?($[n]=1,x):x)
   let $N=(i,x,y)=>{let r="";for(i in $){x=xw.slice(0,+i).split('');y=x.toReversed();r+=`\n#define $${i}(f,${x.join(',')}) ({${y.map(x=>'K _'+x+'=('+x+')').join(';')};f(${x.join(',')});})`};return r}
-  let abs=(t,x)=>`${t=='z'?'c':t=='f'?'f':''}abs(${x})`
+  let abs=(t,x)=>`${t=='z'?'c':t=='f'?'f':''}abs(${x})`,op2=x=>x=='~'?'!=':x
   let res,f=x=>{if(!Array.isArray(x))return x;let s,ch=x=>x.slice(1).map(f),x1=x=>x[1],em=x=>x[0]=='sym'||x[0]=='num'?f(x[1]):`(${f(x)})`
    let m={
     bdy:x=>x.slice(1).map(f).join(';'),
@@ -262,10 +271,10 @@ H2=`
     lst:x=>x.slice(1).map(f).join(","),
     cal:x=>$n(x[1])+"("+x.slice(2).map(f).join(",")+")",
     ter:x=>`$(${f(x[1])},${f(x[2])},${f(x[3])})`,
-    jmp:x=>`$S(${t(x.T)},${f(x[1])},${x.slice(2,-1).map(f).map((x,i)=>'$C('+i+','+x+')').join('')},${f(x[x.length-1])})`,
+    jmp:x=>{let z=x.T?'':'0';return`$S${z}(${t(x.T)},${f(x[1])},${x.slice(2,-1).map(f).map((x,i)=>'$C'+z+'('+i+','+x+')').join('')},${f(x[x.length-1])})`},
     asn:(x,s,i)=>(i=5==x.length,s=f(x[2]),`${s=="_"?t(x[2].T)+" _":s}${i?'['+f(x[3])+']':''}${x[1].replace('>','>>').replace('<','<<').replace(':','=')}${f(x[3+i])}`),
     mon:x=>x[1][0]=='opr'?(x[1][1]=='+'?abs(x[2].T,f(x[2])):x[1][1]=='%'?`sqrt(${f(x[2])})`:'Re Im @  ~'.includes(x[1][1])&&x[2].T=='z'?`${['creal','cimag','carg','conj']['ReIm@ ~'.indexOf(x[1][1])/2]}(${f(x[2])})`:`(${x[1][1]}${em(x[2])})`):x[1][0]=='drv'?`${dr1(x[1],f(x[2]))}`:e(x),
-    dya:x=>x[1][0]=='opr'?("SGL".includes(x[1][1][0])?`${x[1][1]}(${t(x.T)},${f(x[2])},${f(x[3])})`:x[1][1][0]=='@'?`${em(x[2])}[${f(x[3])}]`:`${em(x[2])}${x[1][1]}${em(x[3])}`):e(x),
+    dya:x=>x[1][0]=='opr'?("SGL".includes(x[1][1][0])?`${x[1][1]}(${t(x.T)},${f(x[2])},${f(x[3])})`:x[1][1][0]=='@'?`${em(x[2])}[${f(x[3])}]`:`${em(x[2])}${op2(x[1][1])}${em(x[3])}`):e(x),
     ret:x=>(res?'return ':'')+(x.length==2?f(x[1]):'_'+_n(x.length-2)+'('+f(x[1])+','+x.slice(2).join(',')+')' ),
    };return(x[0]in m)?m[x[0]](x):e(x)}
   let ret=(t,x,n)=>{if(t)x[n=x.length-1]="return "+x[n];return x.join(";")+";"}
@@ -392,13 +401,14 @@ let wb=a=>{let o=[0,97,115,109,1,0,0,0],p=(...x)=>o.push(...x)  //1type 2import 
  D.length?ws(11,D.map(x=>[0,0x41,...eu(x[0]),11,...eu(x[1].length),...x[1]])):0;return new Uint8Array(o)}
 */
 
-
  let indicate=(s,i,p)=>{let v=p.split("\n"),n=v.map(x=>1+x.length),c=i,l;for(l=0;l<n.length;l++){if(n[l]>c)break;c-=n[l]};return `k:${1+l}:${1+c} ${s.split(' ')[0]}\n${v[l]}\n${" ".repeat(c)}^${s.replace(/@\d+ /,"")}\n`}
 
  let wc=x=>{if("undefined"!=typeof Deno)return x;let m=new WebAssembly.Module(x);new WebAssembly.Instance(m,{Math:Math});return x}
+
+ //P=`f(K:KK){x y}g{-x};h{f[g;x]}`
  
  try{let f,a=pars(P);if(S=="pars")return a
-  for(f of[comp,lift,maco,btin,type,digr,asin,call,loop,cord,swap,indx,refc,wrun]){f(a);if(S===f.name)return a};
+  for(f of[comp,lift,maco,btin,type,digr,asin,call,cord,swap,indx,refc,wrun]){f(a);if(S===f.name)return a};
   return A[0]=="c"?cc(a):A=="w"?wc(wa(a)):"l"==A?lifmt(li(a)):lifmt(Li(a))
  }catch(e){let s=e.message;console.error(e);return s[0]=='@'?indicate(s,+s.slice(1,s.indexOf(' ')),P):s}
 }

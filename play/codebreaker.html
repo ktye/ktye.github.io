@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codebreaker</title>
+<style>
+  body {
+    margin: 0; padding: 1rem; min-height: 100vh;
+    display: grid; place-items: center;
+    background: #151923; color: #f3f5f8;
+    font: 16px system-ui, sans-serif;
+  }
+  main { width: min(100%, 420px); }
+  h1 { font-size: 1.5rem; }
+  .panel, .row {
+    background: #202634; border-radius: 12px; padding: 1rem;
+  }
+  .row { display: flex; align-items: center; justify-content: space-between; margin: .5rem 0; }
+  .pegs { display: flex; gap: .4rem; }
+  .peg {
+    width: 32px; aspect-ratio: 1; border-radius: 50%;
+    display: inline-block; background: #11151d;
+  }
+  .feedback { display: flex; gap: 4px; }
+  .feedback i { width: 10px; height: 10px; border-radius: 50%; background: #465064; }
+  .feedback .black { background: #080a0e; border: 1px solid #aaa; }
+  .feedback .white { background: white; }
+  select, button {
+    min-height: 44px; padding: .5rem; border: 0;
+    border-radius: 8px; font: inherit;
+  }
+  button { background: #5268e8; color: white; cursor: pointer; }
+  .controls { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  .red { background: #ef5350; } .blue { background: #448aff; }
+  .green { background: #66bb6a; } .yellow { background: #ffca28; }
+  .purple { background: #ab67d5; } .orange { background: #ff8a3d; }
+  #status { color: #aab3c2; min-height: 1.4em; }
+</style>
+</head>
+<body>
+<main>
+  <section class="panel">
+    <p>Try this combination:</p>
+    <div class="row">
+      <div id="currentGuess" class="pegs" aria-label="Suggested combination"></div>
+      <div id="currentFeedback" class="feedback" aria-label="Feedback"></div>
+    </div>
+
+    <div class="controls">
+      <label>Black
+        <select id="black">
+          <option>0</option><option>1</option><option>2</option>
+          <option>3</option><option>4</option>
+        </select>
+      </label>
+      <label>White
+        <select id="white">
+          <option>0</option><option>1</option><option>2</option>
+          <option>3</option><option>4</option>
+        </select>
+      </label>
+      <button id="submit">Submit feedback</button>
+    </div>
+    <p id="status" aria-live="polite"></p>
+  </section>
+  <h2>Guesses</h2>
+  <div id="history"></div>
+</main>
+
+<script>
+const colors = ["red", "blue", "green", "yellow", "purple", "orange"];
+const allCodes = [];
+
+function makeCodes(code = []) {
+  if (code.length === 4) {
+    allCodes.push(code);
+    return;
+  }
+  for (let color = 0; color < 6; color++) makeCodes([...code, color]);
+}
+makeCodes();
+
+function score(secret, guess) {
+  let black = 0;
+  const secretLeft = Array(6).fill(0);
+  const guessLeft = Array(6).fill(0);
+
+  for (let i = 0; i < 4; i++) {
+    if (secret[i] === guess[i]) black++;
+    else {
+      secretLeft[secret[i]]++;
+      guessLeft[guess[i]]++;
+    }
+  }
+
+  let white = 0;
+  for (let c = 0; c < 6; c++) {
+    white += Math.min(secretLeft[c], guessLeft[c]);
+  }
+  return { black, white };
+}
+
+function sameFeedback(a, b) {
+  return a.black === b.black && a.white === b.white;
+}
+
+function sameCode(a, b) {
+  return a.every((color, i) => color === b[i]);
+}
+
+function chooseGuess(possible) {
+  let best = null, bestWorst = Infinity, bestIsPossible = false;
+
+  for (const guess of allCodes) {
+    const buckets = new Map();
+
+    for (const secret of possible) {
+      const result = score(secret, guess);
+      const key = `${result.black},${result.white}`;
+      buckets.set(key, (buckets.get(key) || 0) + 1);
+    }
+
+    const worst = Math.max(...buckets.values());
+    const isPossible = possible.some(code => sameCode(code, guess));
+
+    if (worst < bestWorst || (worst === bestWorst && isPossible && !bestIsPossible)) {
+      best = guess;
+      bestWorst = worst;
+      bestIsPossible = isPossible;
+    }
+  }
+  return best;
+}
+
+let possible = allCodes.slice();
+let guess = chooseGuess(possible);
+
+function showPegs(container, code) {
+  container.replaceChildren(...code.map(color => {
+    const peg = document.createElement("span");
+    peg.className = `peg ${colors[color]}`;
+    return peg;
+  }));
+}
+
+function showFeedback(container, black, white) {
+  container.replaceChildren(
+    ...Array.from({ length: black }, () => {
+      const peg = document.createElement("i");
+      peg.className = "black";
+      return peg;
+    }),
+    ...Array.from({ length: white }, () => {
+      const peg = document.createElement("i");
+      peg.className = "white";
+      return peg;
+    })
+  );
+}
+
+function render() {
+  showPegs(document.querySelector("#currentGuess"), guess);
+}
+
+document.querySelector("#submit").addEventListener("click", () => {
+  const black = Number(document.querySelector("#black").value);
+  const white = Number(document.querySelector("#white").value);
+
+  if (black + white > 4) {
+    document.querySelector("#status").textContent =
+      "Black + white pegs can’t be more than four.";
+    return;
+  }
+
+  const previousGuess = guess;
+  possible = possible.filter(secret =>
+    sameFeedback(score(secret, previousGuess), { black, white })
+  );
+
+  const row = document.createElement("div");
+  row.className = "row";
+  const pegs = document.createElement("div");
+  pegs.className = "pegs";
+  showPegs(pegs, previousGuess);
+
+  const feedback = document.createElement("div");
+  feedback.className = "feedback";
+  showFeedback(feedback, black, white);
+  row.append(pegs, feedback);
+  document.querySelector("#history").prepend(row);
+
+  if (black === 4) {
+    document.querySelector("#status").textContent = "Solved!";
+    return;
+  }
+  if (possible.length === 0) {
+    document.querySelector("#status").textContent =
+      "That feedback doesn’t match any possible code. Check it and reload to try again.";
+    return;
+  }
+
+  guess = chooseGuess(possible);
+  document.querySelector("#status").textContent =
+    `${possible.length} possible code${possible.length === 1 ? "" : "s"} remain.`;
+  document.querySelector("#black").value = "0";
+  document.querySelector("#white").value = "0";
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
+
